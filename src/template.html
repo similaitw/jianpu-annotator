@@ -19,6 +19,9 @@ body{margin:0;font-family:"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei"
 .side{flex:0 0 340px;width:340px;position:sticky;top:60px;max-height:calc(100vh - 72px);overflow-y:auto;padding-right:2px}
 .main{flex:1 1 auto;min-width:0}
 .tabs .tab{background:#fff;color:#2b6cb0;border-color:#9db9d8}
+.lib-list{display:flex;flex-wrap:wrap;gap:6px;max-height:50vh;overflow:auto;margin-top:6px}.lib-folder{width:100%;font-weight:bold;color:#555;margin-top:4px}.lib-item{margin:0}.lib-cell{display:inline-flex;gap:0}.lib-cell .lib-item{border-top-right-radius:0;border-bottom-right-radius:0}.lib-del{margin:0;padding:4px 7px;border-top-left-radius:0;border-bottom-left-radius:0;border-left:none;color:#b42318}.lib-del.sure{background:#b42318;color:#fff;border-color:#b42318}.lib-up{border:1px dashed #9db9d8;border-radius:8px;padding:8px 10px;margin:6px 0;background:#f8fbff}.lib-up.drag{background:#e6f0ff}.lib-login input{max-width:220px}#libPanel h3{white-space:nowrap}.tabs .tab[hidden]{display:none}
+.mi-box{border:1px solid #d9e2ec;border-radius:8px;padding:8px 10px;margin:6px 0 8px;background:#f8fbff}.mi-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}.mi-durs{display:inline-flex;gap:2px}.mi-durs button{margin:0;padding:4px 8px}.mi-durs button.on{background:#1f6feb;color:#fff;border-color:#1f6feb}.mi-now{font-weight:bold;color:#1f6feb}
+.tp-box{margin:8px 0 4px;padding:8px;border:1px solid #e3e8ef;border-radius:8px;background:#fafcff}.tp-head{margin-bottom:6px}.tp-show{color:#1f6feb;font-weight:bold;margin-left:6px}.tp-row{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.tp-row button{margin:0;padding:4px 7px}#tpSemi{width:52px;text-align:center}#tpPreset{width:100%}
 .tabs .tab.on{background:#2b6cb0;color:#fff;border-color:#2b6cb0}
 .drawer{margin:0 auto 12px;max-width:1040px}
 .drawer .dp{margin-bottom:0;box-shadow:0 2px 10px rgba(0,0,0,.1)}
@@ -97,11 +100,12 @@ input[type=file]{display:none}
 <div class="top-act">
 <label class="btn" style="display:inline-block;margin:0">開啟檔案<input id="file" type="file" accept=".musicxml,.xml,.mxl,.mid,.midi"></label>
 <label class="btn alt omr-only" id="omrBtn" style="display:inline-block;margin:0">圖檔辨識<input id="omrFile" type="file" accept="image/*,.pdf"></label>
-<button id="sample" class="alt" type="button">範例（望春風）</button>
+<button id="sample" class="alt" type="button">範例（小星星）</button>
 </div>
 <div class="top-act tabs">
+<button type="button" class="tab" id="libTab" data-open="libPanel" hidden>📚 我的樂譜庫</button>
 <button type="button" class="tab" data-open="singPanel">🎤 唱歌輸入</button>
-<button type="button" class="tab" data-open="edPanel">✎ 線上編寫</button>
+<button type="button" class="tab" data-open="edPanel">✎ 線上編寫／🎹 MIDI</button>
 <button type="button" class="tab" data-open="layPanel">⚙ 版面設定</button>
 </div>
 <span id="meta"></span>
@@ -127,6 +131,10 @@ input[type=file]{display:none}
 <label>每行最多小節數<input id="perRow" type="number" min="1" max="8" value="4"></label>
 <label>簡譜字級<input id="fontSize" type="number" min="10" max="36" step="1" value="17"></label>
 <label>歌詞字級<input id="lyricSize" type="number" min="8" max="30" step="1" value="13"></label>
+</div>
+<div class="tp-box"><div class="tp-head"><b>移調</b> <span id="tpShow" class="tp-show">原調</span></div>
+<div class="tp-row"><button type="button" class="alt" data-tp="-12">八度↓</button><button type="button" class="alt" data-tp="-1">−1</button><input id="tpSemi" type="number" min="-24" max="24" value="0" title="半音數"><button type="button" class="alt" data-tp="1">+1</button><button type="button" class="alt" data-tp="12">八度↑</button><button id="tpReset" type="button" class="alt">還原</button></div>
+<select id="tpPreset"><option value="">常用換算…</option><option value="9">實音譜 → 中音薩克斯風譜（+9）</option><option value="-3">實音譜 → 中音薩克斯風譜（−3，低八度）</option><option value="2">實音譜 → 高音、次中音薩克斯風譜（+2）</option><option value="-9">中音薩克斯風譜 → 實音譜（−9）</option><option value="3">中音薩克斯風譜 → 實音譜（+3，高八度）</option><option value="-2">降 B 薩克斯風譜 → 實音譜（−2）</option></select>
 </div>
 <div class="checks">
 <label class="chk"><input id="showStaff" type="checkbox" checked>五線譜</label>
@@ -171,6 +179,23 @@ input[type=file]{display:none}
 <div class="hint" style="margin:6px 0">MIDI 只有音高與時間，沒有記譜資訊，轉出來是「單聲部旋律」。節奏會被量化，演奏型 MIDI（有搖擺或自由速度）請選八分音符量化並事後檢查。</div>
 <button id="midiGo" type="button">轉換並載入</button> <button id="midiCancel" class="alt" type="button">取消</button>
 <span id="midiErr" class="err"></span>
+</section>
+<section id="libPanel" class="panel dp" hidden><h3>📚 我的樂譜庫 <span id="libCount" class="hint"></span><button type="button" class="x" data-close="libPanel">×</button></h3>
+<div id="libLogin" class="lib-login">
+<span class="hint">私人樂譜存在雲端，輸入密碼後才看得到。</span>
+<div class="mi-row"><input id="libPass" type="password" placeholder="樂譜庫密碼" autocomplete="current-password"><button id="libLoginBtn" type="button">登入</button></div>
+</div>
+<div id="libMain" hidden>
+<div class="mi-row"><input id="libSearch" type="search" placeholder="搜尋曲名…" style="flex:1;min-width:160px;max-width:320px"><button id="libUpToggle" type="button" class="alt">⬆ 上傳樂譜</button><button id="libLogout" type="button" class="alt">登出</button></div>
+<div id="libUp" class="lib-up" hidden>
+<div class="mi-row"><label>資料夾 <input id="libFolder" list="libFolders" placeholder="可留空，例：薩克斯風"></label><datalist id="libFolders"></datalist></div>
+<div class="mi-row"><input id="libFiles" type="file" multiple accept=".musicxml,.xml,.mxl,.mid,.midi"><button id="libUpBtn" type="button">上傳</button></div>
+<span class="hint">可一次選多個檔，也可以把檔案拖到這個框。支援 .musicxml .xml .mxl .mid .midi，單檔 3 MB 以內；同名檔會覆蓋。檔名就是曲名。</span>
+<div id="libUpState" class="hint"></div>
+</div>
+<div id="libList" class="lib-list"></div>
+</div>
+<span id="libErr" class="err"></span>
 </section>
 <section id="singPanel" class="panel dp sing" hidden><h3>唱歌輸入（跟著節拍器唱，轉成譜）<button type="button" class="x" data-close="singPanel">×</button></h3>
 <div class="sg-left"><div class="sg-live">
@@ -230,6 +255,15 @@ input[type=file]{display:none}
 <label>速度<input id="edTempo" type="number" min="20" max="300" value="90"></label>
 <label>譜號<select id="edClef"><option value="treble">高音</option><option value="bass">低音</option></select></label>
 <label>音高對應<select id="edMode"><option value="fixed" selected>絕對音（1＝C）</option><option value="movable">首調（1＝調號主音）</option></select></label>
+</div>
+<div class="mi-box">
+<div class="mi-row"><button id="miConnect" type="button">🎹 連接 MIDI 鍵盤</button> <span id="miStatus" class="hint">用 USB 線接上鍵盤後按這裡（電腦或 Android 的 Chrome／Edge）</span> <span id="miNow" class="mi-now"></span></div>
+<div class="mi-row"><b>逐音輸入</b>　音值 <span id="miDurs" class="mi-durs"><button type="button" class="alt" data-u="1">16分</button><button type="button" class="alt" data-u="2">8分</button><button type="button" class="alt on" data-u="4">4分</button><button type="button" class="alt" data-u="8">2分</button><button type="button" class="alt" data-u="16">全音</button></span>
+<label class="chk"><input id="miDot" type="checkbox">附點</label>
+<button id="miRest" type="button" class="alt">休止</button><button id="miTie" type="button" class="alt">連結線</button><button id="miBack" type="button" class="alt">⌫ 刪除上一個</button>
+<label class="chk"><input id="miEcho" type="checkbox" checked>按鍵發聲</label></div>
+<div class="mi-row"><b>即時錄音</b>　最小單位 <select id="miGrid"><option value="2">八分音符</option><option value="1">十六分音符</option><option value="4">四分音符</option></select>
+<button id="miRec" type="button">● 跟節拍器即時彈</button><button id="miStop" type="button" hidden>■ 停止並轉換</button> <span id="miRecState" class="hint">先預備一小節，速度和拍號用上面的設定</span></div>
 </div>
 <textarea id="edText" rows="4" placeholder="例：1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -"></textarea>
 <div class="hint" style="margin:6px 0;line-height:1.7">

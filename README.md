@@ -90,7 +90,7 @@ docker compose -f docker-compose.tunnel.yml logs cloudflared-quick     # 找 htt
 ```
 python3 build.py     # src/ + vendor/ → index.html
 ```
-- `src/app.js` 程式、`src/template.html` 版面、`src/sample.musicxml` 範例（望春風旋律，鄧雨賢 1933，公有領域；僅旋律不含歌詞，旋律依記憶整理，共 16 小節）
+- `src/app.js` 程式、`src/template.html` 版面、`src/sample.musicxml` 範例（小星星，法國民謠，公有領域，僅旋律）
 - `vendor/vexflow-bravura.js` VexFlow 4.2.5（含字型）
 - `index.html` 是建置結果，已提交，Vercel 直接當靜態網站部署
 
@@ -125,3 +125,17 @@ python3 build.py     # src/ + vendor/ → index.html
 - 停止後自動切音、對齊拍子、吸附到調內音、補整體音準偏移，輸出 MusicXML 載入主畫面；可改設定按「重新轉換」，不必重唱。
 - 全部在瀏覽器內執行，音高偵測用內建 McLeod 演算法；錄音不會上傳。
 - 程式碼在 `src/sing.js`。後續階段：點選修正、小節重錄、播放比對（見「唱歌輸入模組 開發規格書」）。
+
+## 移調、MIDI 鍵盤輸入（v2.4）
+- 左側「顯示」面板的「移調」：±半音、±八度，以及薩克斯風實音譜／移調譜常用換算
+- 「✎ 線上編寫／🎹 MIDI」：USB MIDI 鍵盤逐音輸入或跟節拍器即時彈（Chrome／Edge）
+
+## 我的樂譜庫（私人，雲端＋密碼）
+有版權的譜**不放進這個公開 repo**（`.gitignore` 已排除 `scores/`），改存在 Vercel Blob 的私人儲存區。
+- 開啟方式：網址加 `?lib`（例如 `https://jianpu-annotator.vercel.app/?lib`），輸入密碼後出現「📚 我的樂譜庫」；登入過的瀏覽器之後會直接顯示
+- 功能：搜尋、依資料夾分組、開啟、上傳（可多檔、拖曳）、刪除（按兩下確認）；同名檔覆蓋
+- 支援 `.musicxml .xml .mxl .mid .midi`，單檔 3 MB 以內
+- 後端：`api/lib.js`（Vercel Function）。需要的環境變數：
+  - `LIB_PASSWORD`：樂譜庫密碼（自己在 Vercel 專案設定）
+  - `BLOB_READ_WRITE_TOKEN`：把 **Private** Blob 儲存區連到專案時自動產生
+- 曲目清單存成 `lib/index.json`，打開網站不用每次列出全部檔案，免費額度很夠用

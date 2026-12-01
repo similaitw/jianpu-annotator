@@ -135,6 +135,7 @@
         const tie = el.querySelector('tie[type="stop"]') ? "stop" : "";
         const fileLy = [];
         el.querySelectorAll("lyric").forEach((ly, li) => {
+          if (ly.getAttribute("number") === "jp") return; // 本工具「標註版」匯出的簡譜註記，不當歌詞
           const num = parseInt(ly.getAttribute("number")) || li + 1;
           let text = "";
           ly.querySelectorAll("text").forEach((t) => (text += t.textContent));
@@ -150,6 +151,7 @@
       }
       const keyEl = m.querySelector("attributes key fifths");
       measures.push({ notes, fifths: keyNow.fifths, hasAttr: !!at });
+      first = false; // 調號、譜號取曲子開頭的（之後的轉調由各小節的 fifths 處理）
     }
     return { info, measures, doc };
   }
@@ -752,6 +754,9 @@
   /* @@include compose.js */
   /* @@include layout.js */
   /* @@include sing.js */
+  /* @@include library.js */
+  /* @@include midiin.js */
+  /* @@include transpose.js */
 
   // ---------- UI ----------
   function applyInfoToFields() {
@@ -760,19 +765,40 @@
     if (!$("composer").dataset.touched) $("composer").value = info.composer.trim();
   }
 
+  let origText = null, origInfo = null;
+  const tpVal = () => Math.max(-24, Math.min(24, parseInt($("tpSemi").value) || 0));
+  function showMeta() {
+    const tp = tpVal();
+    const k = keyName(parsed.info.fifths, parsed.info.minor);
+    const kk = tp && origInfo ? `${keyName(origInfo.fifths, origInfo.minor)} → ${k}（${tp > 0 ? "+" : ""}${tp}）` : k;
+    $("meta").textContent = `共 ${parsed.measures.length} 小節　${parsed.info.beats}/${parsed.info.beatType}　${kk}` + (parsed.info.tempo ? `　♩=${parsed.info.tempo}` : "");
+    $("tpShow").textContent = tp ? `${tp > 0 ? "升" : "降"} ${Math.abs(tp)} 個半音` : "原調";
+  }
   async function loadText(text, fromSample) {
     try {
-      parsed = parseScore(text);
+      origInfo = parseScore(text).info;
+      origText = text;
+      parsed = parseScore(transposeXml(text, tpVal()));
       $("err").textContent = "";
-      
       $("title").dataset.touched = ""; $("composer").dataset.touched = "";
       applyInfoToFields();
-      $("meta").textContent = `共 ${parsed.measures.length} 小節　${parsed.info.beats}/${parsed.info.beatType}　${keyName(parsed.info.fifths, parsed.info.minor)}` + (parsed.info.tempo ? `　♩=${parsed.info.tempo}` : "");
+      showMeta();
       render();
     } catch (e) {
       $("err").textContent = "讀取失敗：" + e.message;
     }
   }
+  function retranspose() {
+    if (!origText) return;
+    stopPlay();
+    try { parsed = parseScore(transposeXml(origText, tpVal())); showMeta(); render(); }
+    catch (e) { $("err").textContent = "移調失敗：" + e.message; }
+  }
+  const tpSet = (v) => { $("tpSemi").value = Math.max(-24, Math.min(24, v)); $("tpPreset").value = ""; retranspose(); };
+  document.querySelectorAll("[data-tp]").forEach((b) => b.addEventListener("click", () => tpSet(tpVal() + parseInt(b.dataset.tp))));
+  $("tpReset").addEventListener("click", () => tpSet(0));
+  $("tpSemi").addEventListener("change", () => tpSet(tpVal()));
+  $("tpPreset").addEventListener("change", () => { const v = $("tpPreset").value; if (v !== "") { $("tpSemi").value = v; retranspose(); } });
 
   $("file").addEventListener("change", async (ev) => {
     const f = ev.target.files[0];

@@ -45,7 +45,7 @@
     document.addEventListener("click", (e) => { if (menu.open && (!menu.contains(e.target) || e.target.closest(".menu-box button"))) menu.open = false; });
   })();
   (function initDrawer() {
-    const ids = ["singPanel", "edPanel", "layPanel"];
+    const ids = ["singPanel", "edPanel", "layPanel", "libPanel"];
     document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
       const id = b.dataset.open, wasOpen = !$(id).hidden;
       ids.forEach((p) => ($(p).hidden = true));

@@ -1,3 +1,5 @@
 node_modules/
 .vercel/
 .DS_Store
+# 有版權的譜不要放進公開 repo（改用網站上的「我的樂譜庫」）
+scores/
