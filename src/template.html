@@ -61,6 +61,77 @@ details.sec>summary{font-size:13px;font-weight:700;color:#334;cursor:pointer}
 .side-hint{margin:14px 0 4px}
 .sg-top{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px}
 .sg-tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.menu-h{font-size:12px;color:#778;padding:4px 10px 2px}
+#recentList .mi{overflow:hidden;text-overflow:ellipsis;max-width:280px}
+.lib-bar{display:flex;gap:6px;align-items:center}
+.lib-bar input{flex:1;min-width:0}
+.lib-bar button{padding:6px 9px;flex:none}
+.lib-target{margin:6px 0 2px}
+.lib-tree{margin:4px -8px 0;font-size:14px}
+.lt-h{font-size:12px;color:#778;font-weight:700;padding:10px 8px 2px}
+.lt-empty{padding:12px 8px}
+.lt-row{display:flex;align-items:center;gap:6px;min-height:34px;padding-right:4px;border-radius:6px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.lt-row:hover{background:#f0f4f9}
+.lt-row.cur{background:#dbe7f7;font-weight:700}
+.lt-row.sel{background:#eef3fa;box-shadow:inset 3px 0 0 #2b6cb0}
+.lt-row.drop,.lf-table tr.drop td{background:#d6e8ff!important;outline:2px dashed #2b6cb0;outline-offset:-2px}
+.lt-tw{width:12px;color:#667;font-size:11px;flex:none;text-align:center}
+.lt-ic{flex:none;width:18px;text-align:center}
+.lt-name{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-sub{flex:none;max-width:42%;font-size:12px;color:#889;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-more{flex:none;background:none;border:none;color:#556;padding:4px 8px;font-size:16px;line-height:1;opacity:0;border-radius:4px;margin:0}
+.lt-row:hover .lt-more,.lt-more:focus,.lf-table tr:hover .lt-more{opacity:1}
+.lt-more:hover{background:#dde5ef}
+@media (hover:none){.lt-more{opacity:1}}
+.side,.lib-full{position:relative}
+.lib-drop{position:absolute;inset:6px;border:3px dashed #2b6cb0;border-radius:10px;background:rgba(230,240,255,.93);display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px;line-height:1.8;color:#1d4f8a;z-index:20;pointer-events:none;padding:20px}
+.lib-drop[hidden]{display:none}
+.pop{position:fixed;z-index:80;background:#fff;border:1px solid #d5dbe2;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;min-width:170px}
+.pop[hidden]{display:none}
+.pop .mi{text-align:left;background:none;border:none;color:#1b2430;padding:8px 10px;border-radius:6px;font-size:14px;margin:0}
+.pop .mi:hover{background:#eef3fa}
+.pop .mi.danger,button.alt.danger{color:#b42318}
+button.alt.danger{border-color:#e3a8a0}
+.dlg-wrap{position:fixed;inset:0;background:rgba(20,30,45,.38);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg-wrap[hidden]{display:none}
+.dlg{background:#fff;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:16px 18px;width:min(440px,100%)}
+.dlg h4{margin:0 0 8px;font-size:16px}
+#dlgMsg{font-size:14px;color:#334;margin-bottom:10px;white-space:pre-line;word-break:break-all}
+#dlgBody input[type=text],#dlgBody select{width:100%;margin-bottom:8px}
+#dlgBody label.chk{font-size:13px}
+.dlg-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:6px}
+button.danger-b{background:#b42318;border-color:#b42318;color:#fff}
+.lib-full{position:fixed;inset:0;z-index:60;background:#f4f6f9;display:flex;flex-direction:column}
+.lib-full[hidden]{display:none}
+.lf-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:#fff;border-bottom:1px solid #d5dbe2}
+.lf-head>b{font-size:16px;margin-right:6px}
+.lf-head input[type=search]{flex:1 1 180px;max-width:300px}
+.lf-sort{flex-direction:row;align-items:center;gap:4px;font-size:13px}.lf-sort select{width:auto}
+.lf-head .sp1{flex:1}
+.lf-body{flex:1;display:flex;min-height:0}
+.lf-tree{flex:0 0 260px;overflow:auto;background:#fff;border-right:1px solid #d5dbe2;padding:8px 6px;font-size:14px}
+.lf-main{flex:1;min-width:0;display:flex;flex-direction:column;padding:10px 14px;gap:8px;min-height:0}
+.lf-crumb{font-size:15px;color:#445}
+.lf-crumb a{color:#2b6cb0;cursor:pointer}
+.lf-crumb a:hover{text-decoration:underline}
+.lf-tablewrap{flex:1;overflow:auto;background:#fff;border:1px solid #d5dbe2;border-radius:8px}
+.lf-table{width:100%;border-collapse:collapse;font-size:14px}
+.lf-table th{position:sticky;top:0;background:#f7f9fb;text-align:left;font-weight:600;color:#445;padding:8px;border-bottom:1px solid #d5dbe2;white-space:nowrap;z-index:1}
+.lf-table th.sortable{cursor:pointer}
+.lf-table th.sortable:hover{color:#2b6cb0}
+.lf-table td{padding:5px 8px;border-bottom:1px solid #eef0f3;white-space:nowrap}
+.lf-table td.nm{white-space:normal;width:100%;word-break:break-all}
+.lf-table tr{cursor:default;user-select:none;-webkit-user-select:none}
+.lf-table tr:hover td{background:#f5f8fc}
+.lf-table tr.on td{background:#e6f0ff}
+.lf-table tr.cur .lf-name{font-weight:700}
+.lf-table .c-sm{color:#778;font-size:13px}
+.lf-name{cursor:pointer}
+.lf-name:hover{color:#2b6cb0;text-decoration:underline}
+.lf-table td.empty{text-align:center;color:#778;padding:30px 8px;white-space:normal}
+.lf-sel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;border:1px solid #9db9d8;border-radius:8px;padding:8px 12px;font-size:14px}
+.lf-sel[hidden]{display:none}
+@media (max-width:899px){.lf-head{padding:8px}.lf-head .sp1{display:none}.lf-body{flex-direction:column}.lf-tree{flex:none;max-height:28vh;border-right:none;border-bottom:1px solid #d5dbe2}.lf-table .c-hide{display:none}.lf-main{padding:8px}}
 @media (max-width:899px){
 .brand .full{display:none}.brand .short{display:inline}
 .top{padding:0 8px;gap:6px;flex-wrap:wrap;height:auto;min-height:var(--top);row-gap:0}
@@ -122,7 +193,7 @@ input[type=file]{display:none}
 .row{break-inside:avoid;margin-bottom:4px}
 .row svg{display:block}
 @page{size:A4;margin:10mm}
-@media print{body{background:#fff}.top,.rail,.side,#err{display:none!important}.shell{display:block;height:auto}.main{overflow:visible;padding:0}.page{box-shadow:none;margin:0;padding:0;width:auto;max-width:none}}
+@media print{body{background:#fff}.top,.rail,.side,#err,.lib-full,.pop,.dlg-wrap{display:none!important}.shell{display:block;height:auto}.main{overflow:visible;padding:0}.page{box-shadow:none;margin:0;padding:0;width:auto;max-width:none}}
 </style></head><body>
 <header class="top">
 <h2 class="brand"><span class="full">簡譜標註器</span><span class="short">簡譜</span></h2>
@@ -131,6 +202,7 @@ input[type=file]{display:none}
 <label class="mi">📂 開啟檔案…<input id="file" type="file" accept=".musicxml,.xml,.mxl,.mid,.midi"></label>
 <button id="sample" class="mi" type="button">🎵 範例（小星星）</button>
 <button id="libMenu" class="mi" type="button" hidden>📚 我的樂譜庫</button>
+<div id="recentBox" hidden><div class="menu-sep"></div><div class="menu-h">最近開啟</div><div id="recentList"></div></div>
 <label class="mi omr-only" id="omrBtn">🖼 圖檔辨識…<input id="omrFile" type="file" accept="image/*,.pdf"></label>
 </div></details>
 <details class="menu" id="mNew"><summary>新增 ▾</summary><div class="menu-box">
@@ -173,16 +245,13 @@ input[type=file]{display:none}
 <div class="mi-row"><input id="libPass" type="password" placeholder="樂譜庫密碼" autocomplete="current-password" style="flex:1"><button id="libLoginBtn" type="button">登入</button></div>
 </div>
 <div id="libMain" hidden>
-<div class="mi-row"><input id="libSearch" type="search" placeholder="搜尋曲名…" style="flex:1;min-width:120px"><button id="libUpToggle" type="button" class="alt">⬆ 上傳</button><button id="libLogout" type="button" class="alt">登出</button></div>
-<div id="libUp" class="lib-up" hidden>
-<div class="mi-row"><label style="flex:1">資料夾 <input id="libFolder" list="libFolders" placeholder="可留空，例：薩克斯風"></label><datalist id="libFolders"></datalist></div>
-<div class="mi-row"><input id="libFiles" type="file" multiple accept=".musicxml,.xml,.mxl,.mid,.midi"><label class="btn" for="libFiles" style="display:inline-block;margin:0">選擇檔案並上傳…</label><button id="libUpBtn" type="button" hidden>上傳</button></div>
-<span class="hint">可一次選多個檔，也可以把檔案拖到這個框。支援 .musicxml .xml .mxl .mid .midi，單檔 3 MB 以內；同名檔會覆蓋。檔名就是曲名。</span>
-<div id="libUpState" class="hint"></div>
-</div>
-<div id="libList" class="lib-list"></div>
+<div class="lib-bar"><input id="libSearch" type="search" placeholder="搜尋曲名、資料夾…"><button id="libUpBtn" type="button" class="alt" title="上傳到目前選的資料夾（可多選）">⬆ 上傳</button><button id="libFullBtn" type="button" class="alt" title="展開整理（檔案總管）">⤢ 展開</button><button id="libMore" type="button" class="alt" title="更多">⋯</button></div>
+<div class="hint lib-target">上傳到：<b id="libTarget">樂譜庫</b>（點資料夾可切換；也可以直接把檔案拖進來）</div>
+<div id="libState" class="hint"></div>
+<div id="libList" class="lib-tree"></div>
 </div>
 <span id="libErr" class="err"></span>
+<input id="libFiles" type="file" multiple accept=".musicxml,.xml,.mxl,.mid,.midi">
 </section>
 
 <section id="tagPanel" class="panel sp" data-p="tag" hidden><h3>🎼 標註與移調</h3>
@@ -346,6 +415,7 @@ input[type=file]{display:none}
 </section>
 
 </div>
+<div id="libDrop" class="lib-drop" hidden><div>放開就上傳到：<br><b></b></div></div>
 <div class="side-foot"><button type="button" id="sideClose" title="收合側欄">« 收合</button></div>
 </aside>
 <main class="main" id="main">
@@ -353,6 +423,22 @@ input[type=file]{display:none}
 <div class="page"><div id="origBox" class="orig"></div><div id="sheet"></div></div>
 </main>
 </div>
+<div id="libFull" class="lib-full" hidden>
+<div class="lf-head"><b>📚 整理樂譜庫</b><input id="lfSearch" type="search" placeholder="搜尋全部樂譜…"><label class="lf-sort">排序 <select id="lfSort"><option value="title">曲名</option><option value="date">上傳日（新→舊）</option><option value="size">大小（大→小）</option></select></label><span class="sp1"></span><button id="lfUp" type="button">⬆ 上傳</button><button id="lfMkdir" type="button" class="alt">＋ 新資料夾</button><button id="lfClose" type="button" class="alt">× 關閉</button></div>
+<div class="lf-body">
+<nav id="lfTree" class="lf-tree"></nav>
+<div class="lf-main">
+<div id="lfCrumb" class="lf-crumb"></div>
+<div class="lf-tablewrap" id="lfWrap"><table class="lf-table"><thead><tr><th style="width:30px"><input type="checkbox" id="lfAll" title="全選"></th><th data-sort="title" class="sortable">名稱</th><th class="c-hide">資料夾</th><th data-sort="size" class="sortable c-hide">大小</th><th data-sort="date" class="sortable c-hide">上傳日</th><th style="width:40px"></th></tr></thead><tbody id="lfRows"></tbody></table></div>
+<div id="lfSel" class="lf-sel" hidden>已選 <b id="lfSelN"></b> 首：<button id="lfMove" type="button" class="alt">移到資料夾…</button><button id="lfDl" type="button" class="alt">下載</button><button id="lfDel" type="button" class="alt danger">刪除</button><button id="lfSelClear" type="button" class="alt">取消選取</button></div>
+<div id="lfState" class="hint"></div><span id="lfErr" class="err" style="margin:0"></span>
+<div class="hint">提示：把樂譜（可多選）拖到左邊或表格裡的資料夾就能移動；資料夾也可以拖進別的資料夾。從電腦拖檔案進來會上傳到目前資料夾。</div>
+</div>
+</div>
+<div id="lfDrop" class="lib-drop" hidden><div>放開就上傳到：<br><b></b></div></div>
+</div>
+<div id="libPop" class="pop" hidden></div>
+<div id="libDlg" class="dlg-wrap" hidden><div class="dlg" role="dialog" aria-modal="true"><h4 id="dlgT"></h4><div id="dlgMsg"></div><div id="dlgBody"></div><div id="dlgBtns" class="dlg-btns"></div></div></div>
 <script>%%VEXFLOW%%</script>
 <script>%%SAMPLE%%</script>
 <script>%%APP%%</script>

@@ -1,6 +1,7 @@
 // 我的樂譜庫：樂譜存在 Vercel Blob「私人」儲存區，要密碼（環境變數 LIB_PASSWORD）才能讀寫。
-// 一個函式處理全部動作：?a=list | file | upload | delete | reindex
-import { put, get, del, list } from "@vercel/blob";
+// 一個函式處理全部動作：?a=list | file | upload | delete | reindex | rename | move | deleteMany | mkdir | renameFolder | rmdir
+// 資料夾不是實體，只是路徑前綴；空資料夾記在 index.json 的 folders 陣列。
+import { put, get, del, list, copy } from "@vercel/blob";
 import crypto from "node:crypto";
 
 const ROOT = "lib/files/";
@@ -45,10 +46,21 @@ async function readIndex() {
   const r = await get(INDEX, { access: "private", useCache: false });
   if (!r) return null;
   const txt = await new Response(r.stream).text();
-  try { const j = JSON.parse(txt); return Array.isArray(j.items) ? j : null; } catch (e) { return null; }
+  try {
+    const j = JSON.parse(txt);
+    if (!Array.isArray(j.items)) return null;
+    if (!Array.isArray(j.folders)) j.folders = [];
+    return j;
+  } catch (e) { return null; }
 }
-async function writeIndex(items) {
-  const data = { items: sortItems(items), updatedAt: new Date().toISOString() };
+// 空資料夾清單：去重、排序，有檔案的資料夾（含上層）不必記
+function pruneFolders(folders, items) {
+  const used = new Set();
+  items.forEach((it) => { const p = it.folder.split("/"); for (let i = 1; i <= p.length; i++) if (it.folder) used.add(p.slice(0, i).join("/")); });
+  return [...new Set(folders.map(cleanFolder).filter(Boolean))].filter((f) => !used.has(f)).sort((a, b) => a.localeCompare(b, "zh-Hant"));
+}
+async function writeIndex(items, folders) {
+  const data = { items: sortItems(items), folders: pruneFolders(folders || [], items), updatedAt: new Date().toISOString() };
   await put(INDEX, JSON.stringify(data), { access: "private", allowOverwrite: true, contentType: "application/json", cacheControlMaxAge: 60 });
   return data;
 }
@@ -60,8 +72,52 @@ async function rebuildIndex() {
     r.blobs.forEach((b) => items.push(toItem(b.pathname.slice(ROOT.length), b.size, b.uploadedAt)));
     cursor = r.hasMore ? r.cursor : undefined;
   } while (cursor);
-  return writeIndex(items);
+  const old = await readIndex().catch(() => null);
+  return writeIndex(items, old ? old.folders : []);
 }
+const bodyOf = (req) => (typeof req.body === "string" ? JSON.parse(req.body) : req.body || {});
+const loadIndex = async () => (await readIndex()) || (await rebuildIndex());
+// 搬一個檔：先 copy 到新路徑（失敗就讀出來再寫），成功後才刪舊的
+async function moveBlob(from, to) {
+  try { await copy(ROOT + from, ROOT + to, { access: "private", allowOverwrite: false, contentType: "application/octet-stream" }); }
+  catch (e) {
+    const r = await get(ROOT + from, { access: "private" });
+    if (!r) throw new Error("找不到 " + from);
+    const buf = Buffer.from(await new Response(r.stream).arrayBuffer());
+    await put(ROOT + to, buf, { access: "private", allowOverwrite: false, contentType: "application/octet-stream" });
+  }
+  await del(ROOT + from).catch(() => {});
+}
+// 同時最多跑 4 個
+async function pool(list, fn) {
+  const out = []; let i = 0;
+  await Promise.all(Array.from({ length: Math.min(4, list.length) }, async () => { while (i < list.length) { const k = i++; out[k] = await fn(list[k]); } }));
+  return out;
+}
+// 一批「舊路徑 → 新路徑」：跳過相同、衝突的，回傳新 index 和錯誤
+async function applyMoves(idx, pairs) {
+  const items = idx.items.slice();
+  const have = new Set(items.map((it) => it.file));
+  const errors = [];
+  const todo = [];
+  pairs.forEach(([from, to]) => {
+    if (!from || !to) { errors.push((from || to || "?") + "：檔名不正確"); return; }
+    if (from === to) return;
+    if (!have.has(from)) { errors.push(from + "：找不到"); return; }
+    if (have.has(to)) { errors.push(to.split("/").pop() + "：目的地已有同名檔"); return; }
+    have.add(to); todo.push([from, to]);
+  });
+  const res = await pool(todo, async ([from, to]) => { try { await moveBlob(from, to); return null; } catch (e) { return from + "：" + (e.message || e); } });
+  todo.forEach(([from, to], k) => {
+    if (res[k]) { errors.push(res[k]); return; }
+    const i = items.findIndex((it) => it.file === from);
+    const old = items[i];
+    items[i] = toItem(to, old.size, old.uploadedAt);
+  });
+  return { items, errors };
+}
+const joinPath = (folder, name) => (folder ? folder + "/" : "") + name;
+const baseName = (f) => f.slice(f.lastIndexOf("/") + 1);
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -72,8 +128,7 @@ export default async function handler(req, res) {
 
   try {
     if (a === "list" && req.method === "GET") {
-      const idx = (await readIndex()) || (await rebuildIndex());
-      return res.status(200).json(idx);
+      return res.status(200).json(await loadIndex());
     }
     if (a === "reindex" && req.method === "POST") {
       return res.status(200).json(await rebuildIndex());
@@ -88,7 +143,7 @@ export default async function handler(req, res) {
       return res.status(200).send(buf);
     }
     if (a === "upload" && req.method === "POST") {
-      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+      const body = bodyOf(req);
       const folder = cleanFolder(body.folder);
       const f = cleanPath((folder ? folder + "/" : "") + cleanSeg(body.name));
       if (!f) return res.status(400).json({ error: "只接受 " + EXTS.join(" ") + " 檔" });
@@ -96,18 +151,77 @@ export default async function handler(req, res) {
       if (!buf.length) return res.status(400).json({ error: "檔案是空的" });
       if (buf.length > MAX_BYTES) return res.status(413).json({ error: "檔案太大（上限 3 MB）" });
       await put(ROOT + f, buf, { access: "private", allowOverwrite: true, contentType: "application/octet-stream" });
-      const idx = (await readIndex()) || { items: [] };
+      const idx = (await readIndex()) || { items: [], folders: [] };
       const items = idx.items.filter((it) => it.file !== f);
       items.push(toItem(f, buf.length, new Date().toISOString()));
-      return res.status(200).json(await writeIndex(items));
+      return res.status(200).json(await writeIndex(items, idx.folders));
     }
-    if (a === "delete" && req.method === "POST") {
-      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+    if ((a === "delete" || a === "deleteMany") && req.method === "POST") {
+      const body = bodyOf(req);
+      const files = [...new Set([].concat(a === "delete" ? body.file : body.files || []).map(cleanPath).filter(Boolean))];
+      if (!files.length) return res.status(400).json({ error: "檔名不正確" });
+      await del(files.map((f) => ROOT + f)).catch(() => {});
+      const idx = await loadIndex();
+      const gone = new Set(files);
+      // 刪掉最後一首時保留資料夾（變成空資料夾）
+      const folders = idx.folders.concat(idx.items.filter((it) => gone.has(it.file) && it.folder).map((it) => it.folder));
+      return res.status(200).json(await writeIndex(idx.items.filter((it) => !gone.has(it.file)), folders));
+    }
+    if (a === "rename" && req.method === "POST") {
+      const body = bodyOf(req);
       const f = cleanPath(body.file);
       if (!f) return res.status(400).json({ error: "檔名不正確" });
-      await del(ROOT + f).catch(() => {});
-      const idx = (await readIndex()) || { items: [] };
-      return res.status(200).json(await writeIndex(idx.items.filter((it) => it.file !== f)));
+      const ext = f.slice(f.lastIndexOf("."));
+      let nn = cleanSeg(body.newName).replace(/\.(musicxml|xml|mxl|midi?)$/i, "");
+      if (!nn) return res.status(400).json({ error: "請輸入新的名稱" });
+      const to = cleanPath(joinPath(f.includes("/") ? f.slice(0, f.lastIndexOf("/")) : "", nn + ext));
+      if (!to) return res.status(400).json({ error: "新名稱不正確" });
+      const idx = await loadIndex();
+      const r = await applyMoves(idx, [[f, to]]);
+      if (r.errors.length) return res.status(409).json({ error: r.errors.join("；") });
+      return res.status(200).json({ ...(await writeIndex(r.items, idx.folders)), file: to });
+    }
+    if (a === "move" && req.method === "POST") {
+      const body = bodyOf(req);
+      const folder = cleanFolder(body.folder);
+      const files = [...new Set([].concat(body.files || []).map(cleanPath).filter(Boolean))];
+      if (!files.length) return res.status(400).json({ error: "請選擇要移動的樂譜" });
+      const idx = await loadIndex();
+      const r = await applyMoves(idx, files.map((f) => [f, cleanPath(joinPath(folder, baseName(f)))]));
+      const moved = new Set(files);
+      const folders = idx.folders.concat(idx.items.filter((it) => moved.has(it.file) && it.folder).map((it) => it.folder));
+      return res.status(200).json({ ...(await writeIndex(r.items, folders)), errors: r.errors });
+    }
+    if (a === "mkdir" && req.method === "POST") {
+      const folder = cleanFolder(bodyOf(req).folder);
+      if (!folder) return res.status(400).json({ error: "請輸入資料夾名稱（最多 3 層）" });
+      const idx = await loadIndex();
+      return res.status(200).json(await writeIndex(idx.items, idx.folders.concat(folder)));
+    }
+    if (a === "renameFolder" && req.method === "POST") {
+      const body = bodyOf(req);
+      const from = cleanFolder(body.from), to = cleanFolder(body.to);
+      if (!from || !to) return res.status(400).json({ error: "資料夾名稱不正確（最多 3 層）" });
+      if (to === from) return res.status(200).json(await loadIndex());
+      if ((to + "/").startsWith(from + "/")) return res.status(400).json({ error: "不能把資料夾搬進它自己裡面" });
+      const idx = await loadIndex();
+      const under = (p) => p === from || p.startsWith(from + "/");
+      const swap = (p) => to + p.slice(from.length);
+      const pairs = idx.items.filter((it) => under(it.folder)).map((it) => [it.file, cleanPath(joinPath(swap(it.folder), baseName(it.file)))]);
+      if (pairs.some(([, t]) => !t)) return res.status(400).json({ error: "搬過去後資料夾超過 3 層" });
+      const r = await applyMoves(idx, pairs);
+      const parent = from.includes("/") ? from.slice(0, from.lastIndexOf("/")) : "";
+      const folders = idx.folders.map((f) => (under(f) ? swap(f) : f)).concat(to, parent ? [parent] : []); // 搬走後原上層變空也保留
+      if (r.errors.length) folders.push(from); // 有沒搬成功的，保留舊資料夾
+      return res.status(200).json({ ...(await writeIndex(r.items, folders)), errors: r.errors });
+    }
+    if (a === "rmdir" && req.method === "POST") {
+      const folder = cleanFolder(bodyOf(req).folder);
+      if (!folder) return res.status(400).json({ error: "資料夾名稱不正確" });
+      const idx = await loadIndex();
+      const under = (p) => p === folder || p.startsWith(folder + "/");
+      if (idx.items.some((it) => under(it.folder))) return res.status(409).json({ error: "資料夾裡還有樂譜，請先移走或刪除" });
+      return res.status(200).json(await writeIndex(idx.items, idx.folders.filter((f) => !under(f))));
     }
     return res.status(400).json({ error: "不支援的動作" });
   } catch (e) {
