@@ -559,7 +559,7 @@
   // 手機：編輯時把檢視器移到畫面底部（側欄關起來也能改）
   function neDock() {
     const dock = $("neDock"), insp = $("neInspWrap");
-    const want = neOn && isNarrow();
+    const want = neOn && isNarrow() && sideCur !== "ed"; // 抽屜開著時檢視器留在抽屜裡
     if (want && insp.parentNode !== dock) { dock.appendChild(insp); }
     else if (!want && insp.parentNode === dock) { $("nePick").insertBefore(insp, $("nePick").firstChild); }
     dock.hidden = !want;
@@ -728,7 +728,11 @@
 
   // ---------- 事件 ----------
   (function initNoteEdit() {
-    document.querySelectorAll("#neTabs [data-ne-tab]").forEach((b) => b.addEventListener("click", () => neSetTab(b.dataset.neTab)));
+    document.querySelectorAll("#neTabs [data-ne-tab]").forEach((b) => b.addEventListener("click", () => {
+      neSetTab(b.dataset.neTab);
+      // 手機：選「點選修改」後收起抽屜，讓出樂譜；修改工具列固定在底部
+      if (b.dataset.neTab === "pick" && isNarrow()) { openPanel(""); neMsg("點譜上的音來修改"); }
+    }));
     document.querySelectorAll('[data-go="ed"]').forEach((b) => b.addEventListener("click", () => neSetTab("text")));
     $("sheet").addEventListener("click", (e) => {
       if (!neOn) return;
@@ -743,6 +747,7 @@
     document.querySelectorAll("[data-ne-act]").forEach((b) => b.addEventListener("click", () => acts[b.dataset.neAct]()));
     $("nePrev").addEventListener("click", () => neMove(-1));
     $("neNext").addEventListener("click", () => neMove(1));
+    $("neMoreBtn").addEventListener("click", () => $("neDock").classList.toggle("more"));
     $("neDone").addEventListener("click", () => { if (isNarrow()) neSetOn(false); else openPanel(""); });
     $("neUndo").addEventListener("click", () => neUndoRedo(true));
     $("neRedo").addEventListener("click", () => neUndoRedo(false));

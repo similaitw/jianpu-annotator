@@ -131,6 +131,10 @@
     $("side").hidden = !name;
     sideCur = name;
     document.querySelectorAll("#rail [data-panel]").forEach((b) => b.classList.toggle("on", b.dataset.panel === name));
+    $("railMore").classList.toggle("on", ["ed", "midi", "sing"].includes(name));
+    document.querySelectorAll("#railPop [data-pop]").forEach((b) => b.classList.toggle("on", b.dataset.pop === name));
+    $("railPop").hidden = true;
+    $("side").style.transform = "";
     if (!isNarrow()) store.set(SIDE_KEY, name || "none");
     neSync();
   }
@@ -140,6 +144,41 @@
     }));
     document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => openPanel(b.dataset.go)));
     $("sideClose").addEventListener("click", () => openPanel(""));
+    // 手機：底部分頁列的「⋯ 更多」（✎ 🎹 🎤）
+    $("railMore").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (["ed", "midi", "sing"].includes(sideCur)) { openPanel(""); return; }
+      $("railPop").hidden = !$("railPop").hidden;
+    });
+    document.querySelectorAll("#railPop [data-pop]").forEach((b) => b.addEventListener("click", () => openPanel(b.dataset.pop)));
+    document.addEventListener("click", (e) => { if (!$("railPop").hidden && !e.target.closest("#railPop")) $("railPop").hidden = true; });
+    // 手機：抽屜往下滑關閉
+    (function swipe() {
+      const side = $("side"), grab = $("sideGrab");
+      let y0 = null, dy = 0;
+      const start = (y) => { y0 = y; dy = 0; side.style.transition = "none"; };
+      const move = (y) => { if (y0 == null) return; dy = Math.max(0, y - y0); side.style.transform = `translateY(${dy}px)`; };
+      const end = () => {
+        if (y0 == null) return;
+        side.style.transition = "";
+        if (dy > 70) openPanel(""); else side.style.transform = "";
+        y0 = null;
+      };
+      grab.addEventListener("touchstart", (e) => start(e.touches[0].clientY), { passive: true });
+      grab.addEventListener("touchmove", (e) => { e.preventDefault(); move(e.touches[0].clientY); }, { passive: false });
+      grab.addEventListener("touchend", end);
+      grab.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") { start(e.clientY); grab.setPointerCapture(e.pointerId); } });
+      grab.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") move(e.clientY); });
+      grab.addEventListener("pointerup", (e) => { if (e.pointerType === "mouse") end(); });
+      // 面板捲到最上面時，在標題列往下拉也可以關
+      const body = $("sideBody");
+      body.addEventListener("touchstart", (e) => { if (body.scrollTop <= 0 && e.target.closest("h3")) start(e.touches[0].clientY); }, { passive: true });
+      body.addEventListener("touchmove", (e) => { if (y0 != null) move(e.touches[0].clientY); }, { passive: true });
+      body.addEventListener("touchend", end);
+    })();
+    // 手機版的速度滑桿在「匯出 ▾」裡，和桌機的同步
+    $("speed2").addEventListener("input", () => { $("speed").value = $("speed2").value; $("speed").dispatchEvent(new Event("input")); });
+    $("speed").addEventListener("input", () => { $("speed2").value = $("speed").value; $("speedv2").textContent = $("speed").value + "%"; });
     const kindSync = () => document.querySelectorAll("#kindSeg [data-kind]").forEach((b) => b.classList.toggle("on", b.dataset.kind === $("kind").value));
     document.querySelectorAll("#kindSeg [data-kind]").forEach((b) => b.addEventListener("click", () => {
       if ($("kind").value === b.dataset.kind) return;

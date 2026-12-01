@@ -823,9 +823,19 @@
     try { await openAnyFile(f); setScoreSource({ type: "local", name: f.name }); } catch (e) { $("err").textContent = "讀取失敗：" + e.message; }
   });
   $("sample").addEventListener("click", async () => { if (!(await neGuard())) return; await loadText(window.SAMPLE_XML, true); setScoreSource({ type: "sample" }); });
+  // 打字、輸入數字時停 300ms 才重畫（手機上整份重畫很慢）；勾選、下拉選單立刻重畫
+  let renderTimer = 0;
+  const renderNow = () => { clearTimeout(renderTimer); renderTimer = 0; render(); };
+  const renderSoon = () => { clearTimeout(renderTimer); renderTimer = setTimeout(renderNow, 300); };
   ["kind", "mode", "minorMode", "perRow", "fontSize", "showLyrics", "showTies", "showSlurs", "lyricSize", "lyricText", "showStaff", "sideMargin", "barPad", "rowGap", "jpGap", "lyLine", "title", "composer", "singer", "subtitle"].forEach((id) => {
-    $(id).addEventListener("input", (e) => { if (id === "title" || id === "composer") e.target.dataset.touched = "1"; render(); if (id === "title" && parsed) showMeta(); });
-    $(id).addEventListener("change", render);
+    const el = $(id), instant = el.type === "checkbox" || el.tagName === "SELECT";
+    el.addEventListener("input", (e) => {
+      if (id === "title" || id === "composer") e.target.dataset.touched = "1";
+      if (instant) return;
+      renderSoon();
+      if (id === "title" && parsed) showMeta();
+    });
+    el.addEventListener("change", () => { if (instant || renderTimer) renderNow(); });
   });
   $("print").addEventListener("click", () => window.print());
   $("play").addEventListener("click", () => (playing ? stopPlay() : startPlay()));

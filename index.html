@@ -168,20 +168,6 @@ button.danger-b{background:#b42318;border-color:#b42318;color:#fff}
 .lf-sel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;border:1px solid #9db9d8;border-radius:8px;padding:8px 12px;font-size:14px}
 .lf-sel[hidden]{display:none}
 @media (max-width:899px){.lf-head{padding:8px}.lf-head .sp1{display:none}.lf-body{flex-direction:column}.lf-tree{flex:none;max-height:28vh;border-right:none;border-bottom:1px solid #d5dbe2}.lf-table .c-hide{display:none}.lf-main{padding:8px}}
-@media (max-width:899px){
-.brand .full{display:none}.brand .short{display:inline}
-.top{padding:0 8px;gap:6px;flex-wrap:wrap;height:auto;min-height:var(--top);row-gap:0}
-.top>*{margin-top:6px}
-.meta{order:9;flex:1 1 100%;text-align:left;padding:2px 2px 6px;margin-top:2px;font-size:12px}
-.meta b{font-size:13px}
-.menu>summary{padding:8px 10px}
-#play{min-width:0;padding:8px 10px}
-.menu-box{min-width:190px}
-.shell{display:block;height:auto}
-.rail{flex-direction:row;justify-content:space-around;border-right:none;border-bottom:1px solid #d5dbe2;padding:4px 6px}
-.rail button[data-tip]:hover::after{display:none}
-.side{width:100%;border-right:none;border-bottom:1px solid #d5dbe2;max-height:62vh}
-.main{overflow:visible;padding:8px}
 }
 label{display:flex;flex-direction:column;font-size:12px;color:#556;gap:3px}
 input[type=text],input[type=number],input[type=search],input[type=password],select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid #c5ccd5;border-radius:6px;background:#fff;min-width:0}
@@ -228,6 +214,62 @@ input[type=file]{display:none}
 .head .by{margin:0;text-align:right;font-size:12px;display:flex;flex-direction:column}
 .row{break-inside:avoid;margin-bottom:4px}
 .row svg{display:block}
+.rail-more,.mob-only{display:none!important}
+.side-grab{display:none}
+.rail-pop{position:fixed;z-index:56;background:#fff;border:1px solid #d5dbe2;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.2);padding:6px;display:flex;flex-direction:column;right:8px;bottom:calc(64px + env(safe-area-inset-bottom))}
+.rail-pop[hidden]{display:none}
+.rail-pop button{background:none;border:none;color:#1b2430;text-align:left;padding:10px 14px;font-size:15px;min-height:44px;border-radius:8px}
+.rail-pop button.on{background:#dbe7f7}
+/* ---------- 手機（< 900px）：底部分頁列＋由下往上的抽屜 ---------- */
+@media (max-width:899px){
+:root{--tab:58px}
+.brand .full{display:none}.brand .short{display:inline}
+#mNew,#mSpeed{display:none}
+.mob-only{display:block!important}
+.top{padding:0 8px;gap:6px;flex-wrap:wrap;height:auto;min-height:var(--top);row-gap:0}
+.top>*{margin-top:6px}
+.top .tb{gap:6px}
+.meta{order:9;flex:1 1 100%;text-align:left;padding:2px 2px 6px;margin-top:2px;font-size:12px}
+.meta b{font-size:13px}
+.menu>summary{padding:0 12px;min-height:40px;display:flex;align-items:center}
+#play{min-width:64px;min-height:40px;padding:0 12px}
+.menu-box{min-width:200px}
+.menu-box .mi,.menu-box label.mi{min-height:44px;display:flex!important;align-items:center}
+.shell{display:block;height:auto}
+.main{overflow:visible;padding:8px 8px calc(var(--tab) + 16px + env(safe-area-inset-bottom))}
+body.ne-docked .main{padding-bottom:60vh}
+.rail{position:fixed;left:0;right:0;bottom:0;z-index:50;flex-direction:row;justify-content:space-around;align-items:center;height:calc(var(--tab) + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);border-right:none;border-top:1px solid #d5dbe2;background:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+.rail button{width:auto;flex:1 1 0;height:50px;max-width:80px;font-size:22px}
+.rail button[data-tip]:hover::after{display:none}
+.rail button:hover{background:none}
+.rail button.on{background:#dbe7f7}
+.rail .rail-mob-hide{display:none}
+.rail .rail-more{display:block!important}
+.side{position:fixed;left:0;right:0;bottom:calc(var(--tab) + env(safe-area-inset-bottom));z-index:48;width:auto;max-height:70vh;border:1px solid #d5dbe2;border-bottom:none;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);transition:transform .18s ease-out}
+.side-grab{display:block;flex:none;height:22px;cursor:grab;touch-action:none;position:relative}
+.side-grab::before{content:"";position:absolute;left:50%;top:8px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#c5ccd5}
+.side-body{padding:0 14px 12px;overscroll-behavior:contain}
+.side-foot{display:none}
+.ne-dock{bottom:calc(var(--tab) + env(safe-area-inset-bottom));max-height:42vh;border-radius:14px 14px 0 0;z-index:49}
+.ne-dock .ne-x{display:none}
+.ne-dock.more .ne-x{display:flex}
+.ne-dock #neMoreBtn{display:inline-block!important}
+.ne-dock .ne-l{display:none}
+.ne-dock .ne-btns button{min-height:40px;min-width:40px}
+.ne-dock .ne-head button{min-height:36px}
+.ne-dock .ne-cur{margin:2px 0 4px}
+.ne-dock .ne-insp{padding:6px 8px;margin-bottom:4px}
+.ne-dock .ne-foot button{min-height:40px}
+.ne-dock .ne-foot{margin-top:4px}
+button,.btn{min-height:40px}
+.lt-row{min-height:44px}
+.lt-more{min-width:40px;min-height:40px;opacity:1}
+.seg button{min-height:40px}
+.tp-row button{min-height:40px}
+input[type=text],input[type=number],input[type=search],input[type=password],select{min-height:40px;font-size:16px}
+label.chk{min-height:40px}
+.page{padding:8px}
+}
 @page{size:A4;margin:10mm}
 @media print{rect.nh{fill:none!important;stroke:none!important}body{background:#fff}.top,.rail,.side,#err,.lib-full,.pop,.dlg-wrap{display:none!important}.shell{display:block;height:auto}.main{overflow:visible;padding:0}.page{box-shadow:none;margin:0;padding:0;width:auto;max-width:none}}
 </style></head><body>
@@ -239,6 +281,10 @@ input[type=file]{display:none}
 <button id="sample" class="mi" type="button">🎵 範例（小星星）</button>
 <button id="libMenu" class="mi" type="button" hidden>📚 我的樂譜庫</button>
 <div id="recentBox" hidden><div class="menu-sep"></div><div class="menu-h">最近開啟</div><div id="recentList"></div></div>
+<div class="menu-sep mob-only"></div>
+<button class="mi mob-only" type="button" data-go="ed">✎ 線上編寫簡譜</button>
+<button class="mi mob-only" type="button" data-go="midi">🎹 MIDI 鍵盤輸入</button>
+<button class="mi mob-only" type="button" data-go="sing">🎤 唱歌輸入</button>
 <label class="mi omr-only" id="omrBtn">🖼 圖檔辨識…<input id="omrFile" type="file" accept="image/*,.pdf"></label>
 </div></details>
 <details class="menu" id="mNew"><summary>新增 ▾</summary><div class="menu-box">
@@ -255,6 +301,7 @@ input[type=file]{display:none}
 </div></details>
 <details class="menu" id="mExport"><summary>匯出 ▾</summary><div class="menu-box r">
 <button id="print" class="mi" type="button">🖨 列印／PDF</button>
+<div class="spd-box mob-only"><label>播放速度 <span id="speedv2">100%</span><input id="speed2" type="range" min="50" max="150" step="5" value="100"></label></div>
 <div class="menu-sep"></div>
 <button id="dlMidi" class="mi" type="button">⬇ MIDI</button>
 <button id="dlXmlPlain" class="mi" type="button">⬇ MusicXML</button>
@@ -268,11 +315,14 @@ input[type=file]{display:none}
 <button type="button" data-panel="tag" data-tip="標註與移調" aria-label="標註與移調">🎼</button>
 <button type="button" data-panel="info" data-tip="標題與歌詞" aria-label="標題與歌詞">📝</button>
 <button type="button" data-panel="lay" data-tip="版面" aria-label="版面">📐</button>
-<button type="button" data-panel="ed" data-tip="編寫與修改" aria-label="編寫與修改">✎</button>
-<button type="button" data-panel="midi" data-tip="MIDI" aria-label="MIDI">🎹</button>
-<button type="button" data-panel="sing" data-tip="唱歌輸入" aria-label="唱歌輸入">🎤</button>
+<button type="button" class="rail-mob-hide" data-panel="ed" data-tip="編寫與修改" aria-label="編寫與修改">✎</button>
+<button type="button" class="rail-mob-hide" data-panel="midi" data-tip="MIDI" aria-label="MIDI">🎹</button>
+<button type="button" class="rail-mob-hide" data-panel="sing" data-tip="唱歌輸入" aria-label="唱歌輸入">🎤</button>
+<button type="button" id="railMore" class="rail-more" aria-label="更多">⋯</button>
 </nav>
+<div id="railPop" class="rail-pop" hidden><button type="button" data-pop="ed">✎ 編寫與修改</button><button type="button" data-pop="midi">🎹 MIDI</button><button type="button" data-pop="sing">🎤 唱歌輸入</button></div>
 <aside class="side" id="side" hidden>
+<div class="side-grab" id="sideGrab" title="往下滑關閉"></div>
 <div class="side-body" id="sideBody">
 
 <section id="libPanel" class="panel sp" data-p="lib" hidden><h3>📚 我的樂譜庫 <span id="libCount" class="hint" style="width:auto"></span></h3>
@@ -363,13 +413,13 @@ input[type=file]{display:none}
 <div id="neInspWrap">
 <div id="neNone" class="hint ne-none">在樂譜上<b>點一個音</b>就能修改。也可以用鍵盤：← → 換音、1–7 改音高、[ ] 改音值、Ctrl+Z 復原（快速鍵見下方）。</div>
 <div id="neInsp" class="ne-insp" hidden>
-<div class="ne-head"><b id="nePos"></b><span class="ne-sp"></span><button type="button" id="nePrev" class="alt ne-sm" title="上一個音（←）">◀</button><button type="button" id="neNext" class="alt ne-sm" title="下一個音（→）">▶</button><button type="button" id="neDone" class="alt ne-sm" title="結束修改">✓ 完成</button></div>
+<div class="ne-head"><b id="nePos"></b><span class="ne-sp"></span><button type="button" id="nePrev" class="alt ne-sm" title="上一個音（←）">◀</button><button type="button" id="neNext" class="alt ne-sm" title="下一個音（→）">▶</button><button type="button" id="neMoreBtn" class="alt ne-sm" style="display:none" title="更多編輯功能">⋯</button><button type="button" id="neDone" class="alt ne-sm" title="結束修改">✓ 完成</button></div>
 <div id="neCur" class="ne-cur"></div>
 <div class="ne-row"><span class="ne-l">音高</span><div class="ne-btns ne-digits" id="neDigits"><button type="button" data-d="1">1</button><button type="button" data-d="2">2</button><button type="button" data-d="3">3</button><button type="button" data-d="4">4</button><button type="button" data-d="5">5</button><button type="button" data-d="6">6</button><button type="button" data-d="7">7</button></div></div>
 <div class="ne-row"><span class="ne-l"></span><div class="ne-btns"><button type="button" data-ne-act="octDown" title="Shift+↓">低八度</button><button type="button" data-ne-act="octUp" title="Shift+↑">高八度</button><button type="button" data-ne-act="sharp" title="+">♯</button><button type="button" data-ne-act="flat" title="-">♭</button><button type="button" data-ne-act="natural">♮</button></div></div>
 <div class="ne-row"><span class="ne-l">音值</span><div class="ne-btns" id="neDurs"><button type="button" data-q="4">全</button><button type="button" data-q="2">二分</button><button type="button" data-q="1">四分</button><button type="button" data-q="0.5">八分</button><button type="button" data-q="0.25">十六分</button><button type="button" data-ne-act="dot" id="neDot" title=".">附點</button></div></div>
-<div class="ne-row"><span class="ne-l">其他</span><div class="ne-btns"><button type="button" data-ne-act="rest" title="0 或 Delete">變休止符</button><button type="button" data-ne-act="tie" id="neTie" title="T">連到下一音 ⌒</button><button type="button" data-ne-act="split">拆成兩個</button><button type="button" data-ne-act="merge">和下一個合併</button></div></div>
-<div class="ne-row"><span class="ne-l">歌詞</span><div class="ne-btns ne-ly"><select id="neVerse" title="第幾段"></select><input id="neLyric" type="text" placeholder="這個音的字（Enter 套用）"></div></div>
+<div class="ne-row ne-x"><span class="ne-l">其他</span><div class="ne-btns"><button type="button" data-ne-act="rest" title="0 或 Delete">變休止符</button><button type="button" data-ne-act="tie" id="neTie" title="T">連到下一音 ⌒</button><button type="button" data-ne-act="split">拆成兩個</button><button type="button" data-ne-act="merge">和下一個合併</button></div></div>
+<div class="ne-row ne-x"><span class="ne-l">歌詞</span><div class="ne-btns ne-ly"><select id="neVerse" title="第幾段"></select><input id="neLyric" type="text" placeholder="這個音的字（Enter 套用）"></div></div>
 <div id="neMsg" class="ne-msg"></div>
 </div>
 <div class="ne-foot"><button type="button" id="neUndo" class="alt">↶ 復原</button><button type="button" id="neRedo" class="alt">↷ 重做</button><label class="chk"><input id="neSound" type="checkbox" checked>發出聲音</label></div>
@@ -1719,6 +1769,10 @@ input[type=file]{display:none}
     $("side").hidden = !name;
     sideCur = name;
     document.querySelectorAll("#rail [data-panel]").forEach((b) => b.classList.toggle("on", b.dataset.panel === name));
+    $("railMore").classList.toggle("on", ["ed", "midi", "sing"].includes(name));
+    document.querySelectorAll("#railPop [data-pop]").forEach((b) => b.classList.toggle("on", b.dataset.pop === name));
+    $("railPop").hidden = true;
+    $("side").style.transform = "";
     if (!isNarrow()) store.set(SIDE_KEY, name || "none");
     neSync();
   }
@@ -1728,6 +1782,41 @@ input[type=file]{display:none}
     }));
     document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => openPanel(b.dataset.go)));
     $("sideClose").addEventListener("click", () => openPanel(""));
+    // 手機：底部分頁列的「⋯ 更多」（✎ 🎹 🎤）
+    $("railMore").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (["ed", "midi", "sing"].includes(sideCur)) { openPanel(""); return; }
+      $("railPop").hidden = !$("railPop").hidden;
+    });
+    document.querySelectorAll("#railPop [data-pop]").forEach((b) => b.addEventListener("click", () => openPanel(b.dataset.pop)));
+    document.addEventListener("click", (e) => { if (!$("railPop").hidden && !e.target.closest("#railPop")) $("railPop").hidden = true; });
+    // 手機：抽屜往下滑關閉
+    (function swipe() {
+      const side = $("side"), grab = $("sideGrab");
+      let y0 = null, dy = 0;
+      const start = (y) => { y0 = y; dy = 0; side.style.transition = "none"; };
+      const move = (y) => { if (y0 == null) return; dy = Math.max(0, y - y0); side.style.transform = `translateY(${dy}px)`; };
+      const end = () => {
+        if (y0 == null) return;
+        side.style.transition = "";
+        if (dy > 70) openPanel(""); else side.style.transform = "";
+        y0 = null;
+      };
+      grab.addEventListener("touchstart", (e) => start(e.touches[0].clientY), { passive: true });
+      grab.addEventListener("touchmove", (e) => { e.preventDefault(); move(e.touches[0].clientY); }, { passive: false });
+      grab.addEventListener("touchend", end);
+      grab.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") { start(e.clientY); grab.setPointerCapture(e.pointerId); } });
+      grab.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") move(e.clientY); });
+      grab.addEventListener("pointerup", (e) => { if (e.pointerType === "mouse") end(); });
+      // 面板捲到最上面時，在標題列往下拉也可以關
+      const body = $("sideBody");
+      body.addEventListener("touchstart", (e) => { if (body.scrollTop <= 0 && e.target.closest("h3")) start(e.touches[0].clientY); }, { passive: true });
+      body.addEventListener("touchmove", (e) => { if (y0 != null) move(e.touches[0].clientY); }, { passive: true });
+      body.addEventListener("touchend", end);
+    })();
+    // 手機版的速度滑桿在「匯出 ▾」裡，和桌機的同步
+    $("speed2").addEventListener("input", () => { $("speed").value = $("speed2").value; $("speed").dispatchEvent(new Event("input")); });
+    $("speed").addEventListener("input", () => { $("speed2").value = $("speed").value; $("speedv2").textContent = $("speed").value + "%"; });
     const kindSync = () => document.querySelectorAll("#kindSeg [data-kind]").forEach((b) => b.classList.toggle("on", b.dataset.kind === $("kind").value));
     document.querySelectorAll("#kindSeg [data-kind]").forEach((b) => b.addEventListener("click", () => {
       if ($("kind").value === b.dataset.kind) return;
@@ -3678,7 +3767,7 @@ input[type=file]{display:none}
   // 手機：編輯時把檢視器移到畫面底部（側欄關起來也能改）
   function neDock() {
     const dock = $("neDock"), insp = $("neInspWrap");
-    const want = neOn && isNarrow();
+    const want = neOn && isNarrow() && sideCur !== "ed"; // 抽屜開著時檢視器留在抽屜裡
     if (want && insp.parentNode !== dock) { dock.appendChild(insp); }
     else if (!want && insp.parentNode === dock) { $("nePick").insertBefore(insp, $("nePick").firstChild); }
     dock.hidden = !want;
@@ -3847,7 +3936,11 @@ input[type=file]{display:none}
 
   // ---------- 事件 ----------
   (function initNoteEdit() {
-    document.querySelectorAll("#neTabs [data-ne-tab]").forEach((b) => b.addEventListener("click", () => neSetTab(b.dataset.neTab)));
+    document.querySelectorAll("#neTabs [data-ne-tab]").forEach((b) => b.addEventListener("click", () => {
+      neSetTab(b.dataset.neTab);
+      // 手機：選「點選修改」後收起抽屜，讓出樂譜；修改工具列固定在底部
+      if (b.dataset.neTab === "pick" && isNarrow()) { openPanel(""); neMsg("點譜上的音來修改"); }
+    }));
     document.querySelectorAll('[data-go="ed"]').forEach((b) => b.addEventListener("click", () => neSetTab("text")));
     $("sheet").addEventListener("click", (e) => {
       if (!neOn) return;
@@ -3862,6 +3955,7 @@ input[type=file]{display:none}
     document.querySelectorAll("[data-ne-act]").forEach((b) => b.addEventListener("click", () => acts[b.dataset.neAct]()));
     $("nePrev").addEventListener("click", () => neMove(-1));
     $("neNext").addEventListener("click", () => neMove(1));
+    $("neMoreBtn").addEventListener("click", () => $("neDock").classList.toggle("more"));
     $("neDone").addEventListener("click", () => { if (isNarrow()) neSetOn(false); else openPanel(""); });
     $("neUndo").addEventListener("click", () => neUndoRedo(true));
     $("neRedo").addEventListener("click", () => neUndoRedo(false));
@@ -3971,9 +4065,19 @@ input[type=file]{display:none}
     try { await openAnyFile(f); setScoreSource({ type: "local", name: f.name }); } catch (e) { $("err").textContent = "讀取失敗：" + e.message; }
   });
   $("sample").addEventListener("click", async () => { if (!(await neGuard())) return; await loadText(window.SAMPLE_XML, true); setScoreSource({ type: "sample" }); });
+  // 打字、輸入數字時停 300ms 才重畫（手機上整份重畫很慢）；勾選、下拉選單立刻重畫
+  let renderTimer = 0;
+  const renderNow = () => { clearTimeout(renderTimer); renderTimer = 0; render(); };
+  const renderSoon = () => { clearTimeout(renderTimer); renderTimer = setTimeout(renderNow, 300); };
   ["kind", "mode", "minorMode", "perRow", "fontSize", "showLyrics", "showTies", "showSlurs", "lyricSize", "lyricText", "showStaff", "sideMargin", "barPad", "rowGap", "jpGap", "lyLine", "title", "composer", "singer", "subtitle"].forEach((id) => {
-    $(id).addEventListener("input", (e) => { if (id === "title" || id === "composer") e.target.dataset.touched = "1"; render(); if (id === "title" && parsed) showMeta(); });
-    $(id).addEventListener("change", render);
+    const el = $(id), instant = el.type === "checkbox" || el.tagName === "SELECT";
+    el.addEventListener("input", (e) => {
+      if (id === "title" || id === "composer") e.target.dataset.touched = "1";
+      if (instant) return;
+      renderSoon();
+      if (id === "title" && parsed) showMeta();
+    });
+    el.addEventListener("change", () => { if (instant || renderTimer) renderNow(); });
   });
   $("print").addEventListener("click", () => window.print());
   $("play").addEventListener("click", () => (playing ? stopPlay() : startPlay()));
