@@ -675,7 +675,7 @@
       });
     });
     playing = true;
-    $("play").textContent = "⏸ 停止";
+    $("play").textContent = "■ 停止";
     const tick = () => {
       if (!playing) return;
       const q = (ctx.currentTime - t0) / spq;
@@ -771,7 +771,12 @@
     const tp = tpVal();
     const k = keyName(parsed.info.fifths, parsed.info.minor);
     const kk = tp && origInfo ? `${keyName(origInfo.fifths, origInfo.minor)} → ${k}（${tp > 0 ? "+" : ""}${tp}）` : k;
-    $("meta").textContent = `共 ${parsed.measures.length} 小節　${parsed.info.beats}/${parsed.info.beatType}　${kk}` + (parsed.info.tempo ? `　♩=${parsed.info.tempo}` : "");
+    const ttl = $("title").value.trim() || parsed.info.title || "（未命名）";
+    const det = `${parsed.measures.length} 小節　${parsed.info.beats}/${parsed.info.beatType}　${kk}` + (parsed.info.tempo ? `　♩=${parsed.info.tempo}` : "");
+    const m = $("meta");
+    m.innerHTML = "<b></b>（<span></span>）";
+    m.querySelector("b").textContent = ttl; m.querySelector("span").textContent = det;
+    m.title = ttl + "（" + det + "）";
     $("tpShow").textContent = tp ? `${tp > 0 ? "升" : "降"} ${Math.abs(tp)} 個半音` : "原調";
   }
   async function loadText(text, fromSample) {
@@ -807,7 +812,7 @@
   });
   $("sample").addEventListener("click", () => loadText(window.SAMPLE_XML, true));
   ["kind", "mode", "minorMode", "perRow", "fontSize", "showLyrics", "showTies", "showSlurs", "lyricSize", "lyricText", "showStaff", "sideMargin", "barPad", "rowGap", "jpGap", "lyLine", "title", "composer", "singer", "subtitle"].forEach((id) => {
-    $(id).addEventListener("input", (e) => { if (id === "title" || id === "composer") e.target.dataset.touched = "1"; render(); });
+    $(id).addEventListener("input", (e) => { if (id === "title" || id === "composer") e.target.dataset.touched = "1"; render(); if (id === "title" && parsed) showMeta(); });
     $(id).addEventListener("change", render);
   });
   $("print").addEventListener("click", () => window.print());
@@ -929,5 +934,5 @@
     if (f) { try { await openAnyFile(f); } catch (er) { $("err").textContent = "讀取失敗：" + er.message; } }
   });
 
-  if (window.SAMPLE_XML) loadText(window.SAMPLE_XML, true); else $("sample").style.display = "none";
+  if (window.SAMPLE_XML) loadText(window.SAMPLE_XML, true); else $("sample").hidden = true;
 })();

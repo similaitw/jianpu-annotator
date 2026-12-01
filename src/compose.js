@@ -73,7 +73,7 @@
 
   async function loadGenerated(xml, title) {
     await loadText(xml, false);
-    if (title) { $("title").value = title; $("title").dataset.touched = "1"; render(); }
+    if (title) { $("title").value = title; $("title").dataset.touched = "1"; render(); showMeta(); }
   }
 
   // ---------- MIDI 解析 ----------
@@ -179,8 +179,8 @@
     $("midiTempo").value = midiData.tempo || 90;
     $("midiKey").value = midiData.key ? String(midiData.key.sf) + (midiData.key.minor ? "m" : "M") : "auto";
     $("midiTitle").value = midiName;
-    $("midiPanel").hidden = false;
-    $("midiPanel").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    $("midiImport").hidden = false; $("midiHint").hidden = true;
+    openPanel("midi");
   }
   const midiNoteName = (m) => ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"][m % 12] + (Math.floor(m / 12) - 1);
 
@@ -221,7 +221,7 @@
       const clef = notes.reduce((s, n) => s + n.p, 0) / notes.length < 55 ? "bass" : "treble";
       const xml = buildMusicXml({ title: $("midiTitle").value.trim(), fifths, minor, beats, beatType, tempo: parseInt($("midiTempo").value) || null, clef, events });
       loadGenerated(xml, $("midiTitle").value.trim());
-      $("midiPanel").hidden = true;
+      midiImportHide();
     } catch (e) {
       $("midiErr").textContent = "轉換失敗：" + e.message;
     }
@@ -289,7 +289,8 @@
   $("edClear").addEventListener("click", () => { $("edText").value = ""; $("edErr").textContent = ""; });
   $("edExample").addEventListener("click", () => { $("edText").value = "1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 - |\n5 5 4 4 | 3 3 2 - | 5 5 4 4 | 3 3 2 - |\n1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 - |"; $("edKey").value = "0"; $("edMode").value = "fixed"; $("edTitle").value = "小星星"; applyEditor(); });
   $("midiGo").addEventListener("click", convertMidi);
-  $("midiCancel").addEventListener("click", () => { $("midiPanel").hidden = true; });
+  function midiImportHide() { $("midiImport").hidden = true; $("midiHint").hidden = false; }
+  $("midiCancel").addEventListener("click", midiImportHide);
   (function fillKeys() {
     const names = { "-7": "C♭", "-6": "G♭", "-5": "D♭", "-4": "A♭", "-3": "E♭", "-2": "B♭", "-1": "F", 0: "C", 1: "G", 2: "D", 3: "A", 4: "E", 5: "B", 6: "F♯", 7: "C♯" };
     const sel = [$("edKey")];
@@ -306,7 +307,7 @@
   async function openAnyFile(f) {
     const u8 = new Uint8Array(await f.arrayBuffer());
     if (u8[0] === 0x4d && u8[1] === 0x54 && u8[2] === 0x68 && u8[3] === 0x64) { openMidi(u8, f.name); return; }
-    $("midiPanel").hidden = true;
+    midiImportHide();
     const text = u8[0] === 0x50 && u8[1] === 0x4b ? await unzipMxl(u8) : new TextDecoder("utf-8").decode(u8);
     await loadText(text, false);
   }

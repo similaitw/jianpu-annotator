@@ -39,22 +39,46 @@
     });
     LAYOUT_IDS.forEach((id) => { $(id).addEventListener("input", saveLayout); $(id).addEventListener("change", saveLayout); });
   })();
-  (function initChrome() {
-    if (window.matchMedia("(min-width:900px)").matches) { $("pShow").open = true; $("pInfo").open = true; }
-    const menu = document.querySelector(".menu");
-    document.addEventListener("click", (e) => { if (menu.open && (!menu.contains(e.target) || e.target.closest(".menu-box button"))) menu.open = false; });
+  // ---------- 上方選單（開啟／新增／速度／匯出） ----------
+  (function initMenus() {
+    const menus = [...document.querySelectorAll(".top details.menu")];
+    const closeAll = (except) => menus.forEach((m) => { if (m !== except) m.open = false; });
+    menus.forEach((m) => m.addEventListener("toggle", () => { if (m.open) closeAll(m); }));
+    document.addEventListener("click", (e) => {
+      const inMenu = e.target.closest(".top details.menu");
+      if (!inMenu) { closeAll(); return; }
+      if (e.target.closest(".menu-box .mi")) setTimeout(() => (inMenu.open = false), 0);
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
   })();
-  (function initDrawer() {
-    const ids = ["singPanel", "edPanel", "layPanel", "libPanel"];
-    document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
-      const id = b.dataset.open, wasOpen = !$(id).hidden;
-      ids.forEach((p) => ($(p).hidden = true));
-      $(id).hidden = wasOpen;
-      document.querySelectorAll("[data-open]").forEach((x) => x.classList.toggle("on", !$(x.dataset.open).hidden));
-      if (!wasOpen) $(id).scrollIntoView({ block: "nearest", behavior: "smooth" });
+  // ---------- 左側圖示列＋面板（同一時間只開一個） ----------
+  const SIDE_KEY = "jpSide";
+  let sideCur = "";
+  function isNarrow() { return window.matchMedia("(max-width:899px)").matches; }
+  function openPanel(name) {
+    name = name || "";
+    document.querySelectorAll("#sideBody > .sp").forEach((s) => (s.hidden = s.dataset.p !== name));
+    $("side").hidden = !name;
+    sideCur = name;
+    document.querySelectorAll("#rail [data-panel]").forEach((b) => b.classList.toggle("on", b.dataset.panel === name));
+    if (!isNarrow()) store.set(SIDE_KEY, name || "none");
+  }
+  (function initSide() {
+    document.querySelectorAll("#rail [data-panel]").forEach((b) => b.addEventListener("click", () => {
+      openPanel(b.dataset.panel === sideCur ? "" : b.dataset.panel);
     }));
-    document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => {
-      $(b.dataset.close).hidden = true;
-      document.querySelectorAll("[data-open]").forEach((x) => x.classList.toggle("on", !$(x.dataset.open).hidden));
+    document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => openPanel(b.dataset.go)));
+    $("sideClose").addEventListener("click", () => openPanel(""));
+    const kindSync = () => document.querySelectorAll("#kindSeg [data-kind]").forEach((b) => b.classList.toggle("on", b.dataset.kind === $("kind").value));
+    document.querySelectorAll("#kindSeg [data-kind]").forEach((b) => b.addEventListener("click", () => {
+      if ($("kind").value === b.dataset.kind) return;
+      $("kind").value = b.dataset.kind; kindSync();
+      $("kind").dispatchEvent(new Event("change"));
     }));
+    kindSync();
+    const saved = store.get(SIDE_KEY);
+    if (isNarrow()) openPanel("");
+    else if (saved === "none") openPanel("");
+    else if (saved === "lib") setTimeout(() => { if ($("libTab").hidden) openPanel("tag"); else if (sideCur !== "lib") $("libTab").click(); }, 0);
+    else openPanel(saved && $("sideBody").querySelector(`.sp[data-p="${saved}"]`) ? saved : "tag");
   })();

@@ -6,7 +6,7 @@
     let items = [];
     let key = store.get("libKey");
     const wantLib = /[?&#]lib\b/.test(location.search + location.hash);
-    if (key || wantLib) tab.hidden = false;
+    if (key || wantLib) { tab.hidden = false; $("libMenu").hidden = false; }
 
     const err = (m) => { $("libErr").textContent = m || ""; };
     async function call(a, opt) {
@@ -38,7 +38,7 @@
       const k = q.value.trim().toLowerCase();
       const show = items.filter((it) => !k || (it.title + " " + (it.folder || "")).toLowerCase().includes(k));
       list.innerHTML = "";
-      if (!items.length) { list.innerHTML = '<div class="hint">樂譜庫還是空的，按「⬆ 上傳樂譜」加入第一首。</div>'; return; }
+      if (!items.length) { list.innerHTML = '<div class="hint">樂譜庫還是空的，按「⬆ 上傳」加入第一首。</div>'; return; }
       if (!show.length) { list.innerHTML = '<div class="hint">找不到符合的樂譜。</div>'; return; }
       let lastFolder = null;
       show.forEach((it) => {
@@ -72,7 +72,7 @@
         const r = await call("file", { raw: true, qs: "&f=" + encodeURIComponent(it.file) });
         const blob = await r.blob();
         await openAnyFile(new File([blob], it.file.split("/").pop(), { type: "application/octet-stream" }));
-        if (window.innerWidth < 800) { $("libPanel").hidden = true; tab.classList.remove("on"); }
+        if (isNarrow()) openPanel("");
       } catch (e) { err("開啟失敗：" + e.message); }
       finally { btn.disabled = false; }
     }
@@ -128,6 +128,8 @@
     $("libLogout").addEventListener("click", () => { key = ""; store.set("libKey", ""); items = []; list.innerHTML = ""; showLogin("已登出。"); });
     $("libUpToggle").addEventListener("click", () => { $("libUp").hidden = !$("libUp").hidden; });
     $("libUpBtn").addEventListener("click", () => upload($("libFiles").files));
+    $("libFiles").addEventListener("change", () => { if ($("libFiles").files.length) upload($("libFiles").files); });
+    $("libMenu").addEventListener("click", () => { if (sideCur !== "lib") tab.click(); });
     const up = $("libUp");
     up.addEventListener("dragover", (e) => { e.preventDefault(); e.stopPropagation(); up.classList.add("drag"); });
     up.addEventListener("dragleave", () => up.classList.remove("drag"));
