@@ -11,7 +11,7 @@
     const err = (m) => { $("libErr").textContent = m || ""; };
     async function call(a, opt) {
       opt = opt || {};
-      const headers = Object.assign({ "x-lib-key": key }, opt.json ? { "Content-Type": "application/json" } : {});
+      const headers = Object.assign({ "x-lib-key": encodeURIComponent(key) }, opt.json ? { "Content-Type": "application/json" } : {});
       const r = await fetch(API + "?a=" + a + (opt.qs || ""), { method: opt.json ? "POST" : "GET", headers, body: opt.json ? JSON.stringify(opt.json) : undefined, cache: "no-store" });
       if (opt.raw && r.ok) return r;
       let j = null;
@@ -119,7 +119,7 @@
     }
 
     $("libLoginBtn").addEventListener("click", () => {
-      const v = $("libPass").value;
+      const v = $("libPass").value.trim();
       if (!v) { err("請輸入密碼。"); return; }
       key = v; store.set("libKey", v); $("libPass").value = "";
       refresh();

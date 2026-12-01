@@ -9,10 +9,13 @@ const EXTS = [".musicxml", ".xml", ".mxl", ".mid", ".midi"];
 const MAX_BYTES = 3 * 1024 * 1024; // 單檔 3 MB（函式請求上限約 4.5 MB，base64 會變大）
 
 const sha = (s) => crypto.createHash("sha256").update(String(s)).digest();
+// 前端把密碼 encodeURIComponent 後放在標頭（可用中文、全形字）；兩邊都去掉頭尾空白再比對
+const norm = (s) => String(s || "").normalize("NFC").trim();
 function authed(req) {
-  const pw = process.env.LIB_PASSWORD || "";
-  const key = req.headers["x-lib-key"] || "";
-  return pw.length > 0 && crypto.timingSafeEqual(sha(pw), sha(key));
+  const pw = norm(process.env.LIB_PASSWORD);
+  let key = String(req.headers["x-lib-key"] || "");
+  try { key = decodeURIComponent(key); } catch (e) {}
+  return pw.length > 0 && crypto.timingSafeEqual(sha(pw), sha(norm(key)));
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -63,7 +66,7 @@ async function rebuildIndex() {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const a = String(req.query.a || "list");
-  if (!process.env.LIB_PASSWORD) return res.status(503).json({ error: "樂譜庫尚未設定密碼（Vercel 環境變數 LIB_PASSWORD）" });
+  if (!norm(process.env.LIB_PASSWORD)) return res.status(503).json({ error: "樂譜庫尚未設定密碼（Vercel 環境變數 LIB_PASSWORD）" });
   if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) return res.status(503).json({ error: "樂譜庫尚未連接 Vercel Blob 儲存區" });
   if (!authed(req)) { await sleep(800); return res.status(401).json({ error: "密碼錯誤" }); }
 
