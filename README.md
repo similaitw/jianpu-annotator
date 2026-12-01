@@ -4,7 +4,14 @@
 
 > v2 開發中（分支 `v2`）。舊版（OpenSheetMusicDisplay 版，含播放與 MIDI 匯出）保留為 `v1.html`，v2 功能補齊後會取代它。
 
-## 目前功能（v2 第一階段）
+## 介面（v3）
+- **上方工具列**：開啟 ▾（開啟檔案、範例、我的樂譜庫、最近開啟）、新增 ▾（線上編寫、MIDI 鍵盤、唱歌輸入）、目前曲名與小節數／拍號／調／速度（有未存檔修改時顯示「● 未存檔」）、▶ 播放、⚙ 速度、匯出 ▾（列印／PDF、MIDI、MusicXML、標註版 MusicXML）
+- **左側圖示列＋面板**（一次只開一個，再點一次收合，狀態會記住）：📚 樂譜庫、🎼 標註與移調、📝 標題與歌詞、📐 版面（常用＋進階）、✎ 編寫與修改（點選修改／文字輸入）、🎹 MIDI、🎤 唱歌輸入
+- **手機（< 900px）**：工具列只留 開啟 ▾／▶／匯出 ▾；圖示列變成底部分頁列（📚 🎼 📝 📐 ⋯）；面板是由下往上的抽屜，往下滑關閉
+- **鍵盤**：空白鍵播放／停止（點選修改時從選取的音開始）、Esc 關閉選單／展開的樂譜庫／抽屜、Ctrl+S 存檔
+- 打字、輸入數字時停 300ms 才重畫；列印／PDF 只印樂譜（A4）
+
+## 目前功能
 - 讀取 `.musicxml`、`.xml`、`.mxl`（可拖曳檔案到視窗）
 - 標註：簡譜 1 2 3／唱名 Do Re Mi／音名 C D E
 - 首調（1＝主音）或絕對音／原調（C＝1，加 ♯ ♭）；小調可選 6 或 1 為主音；中途轉調會重新標示
@@ -88,9 +95,11 @@ docker compose -f docker-compose.tunnel.yml logs cloudflared-quick     # 找 htt
 
 ## 開發
 ```
-python3 build.py     # src/ + vendor/ → index.html
+python3 build.py                 # src/ + vendor/ → index.html
+node tools/dev/server.mjs        # 本機測試 http://localhost:8790/?lib （樂譜庫密碼 testpw，假 Blob 存在記憶體）
 ```
-- `src/app.js` 程式、`src/template.html` 版面、`src/sample.musicxml` 範例（小星星，法國民謠，公有領域，僅旋律）
+- `src/template.html` 版面＋CSS、`src/app.js` 主程式，用 `/* @@include */` 併入 `compose.js`（MIDI／文字編寫）、`layout.js`（版面設定、側欄、對話框）、`sing.js`（唱歌輸入）、`library.js`（樂譜庫）、`midiin.js`（MIDI 鍵盤）、`transpose.js`（移調）、`noteedit.js`（點選音符修改）
+- `src/sample.musicxml` 範例（小星星，法國民謠，公有領域，僅旋律）
 - `vendor/vexflow-bravura.js` VexFlow 4.2.5（含字型）
 - `index.html` 是建置結果，已提交，Vercel 直接當靜態網站部署
 
@@ -102,7 +111,8 @@ python3 build.py     # src/ + vendor/ → index.html
 2. ✅ 歌詞（讀檔內歌詞或貼上，多段、英文音節 `-`、`_` 跳過）　✅ 連結線（tie）與圓滑線（slur）弧線，五線譜與簡譜都畫，跨小節、跨行也處理
 3. ✅ 播放（亮色游標跟著音符走、可調速度）、下載 MIDI、下載標註後 MusicXML　⬜ 直接下載 PDF（目前用瀏覽器列印另存）
 4. 進階排版：多聲部、標註與五線譜分開調字級、頁首頁尾
-5. ✅ 圖檔辨識（PNG／JPG／PDF → MusicXML）：本機後端 `backend/`（FastAPI＋homr），網頁連 `127.0.0.1`　⬜ 辨識結果校正編輯器
+5. ✅ 圖檔辨識（PNG／JPG／PDF → MusicXML）：本機後端 `backend/`（FastAPI＋homr），網頁連 `127.0.0.1`（目前網頁上隱藏）　✅ 點選音符修改（可用來校正辨識結果）
+6. ✅ v3 版面：工具列＋側欄面板、樂譜庫檔案總管、手機底部分頁列與抽屜
 
 
 ## 匯入 MIDI／線上編寫（v2.1）
@@ -127,8 +137,8 @@ python3 build.py     # src/ + vendor/ → index.html
 - 程式碼在 `src/sing.js`。後續階段：點選修正、小節重錄、播放比對（見「唱歌輸入模組 開發規格書」）。
 
 ## 移調、MIDI 鍵盤輸入（v2.4）
-- 左側「顯示」面板的「移調」：±半音、±八度，以及薩克斯風實音譜／移調譜常用換算
-- 「✎ 線上編寫／🎹 MIDI」：USB MIDI 鍵盤逐音輸入或跟節拍器即時彈（Chrome／Edge）
+- 「🎼 標註與移調」面板的「移調」：±半音、±八度，以及薩克斯風實音譜／移調譜常用換算
+- 「🎹 MIDI」面板：USB MIDI 鍵盤逐音輸入或跟節拍器即時彈（Chrome／Edge），彈的音寫進「✎ 文字輸入」
 
 ## 我的樂譜庫（私人，雲端＋密碼）
 有版權的譜**不放進這個公開 repo**（`.gitignore` 已排除 `scores/`），改存在 Vercel Blob 的私人儲存區。

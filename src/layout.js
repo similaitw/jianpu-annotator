@@ -119,7 +119,13 @@
       if (!inMenu) { closeAll(); return; }
       if (e.target.closest(".menu-box .mi")) setTimeout(() => (inMenu.open = false), 0);
     });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const wasOpen = menus.some((m) => m.open) || !$("railPop").hidden;
+      closeAll(); $("railPop").hidden = true;
+      // 手機：沒有其他東西要關時，Esc 關閉抽屜
+      if (!wasOpen && isNarrow() && sideCur && $("libDlg").hidden && $("libFull").hidden) openPanel("");
+    });
   })();
   // ---------- 左側圖示列＋面板（同一時間只開一個） ----------
   const SIDE_KEY = "jpSide";
@@ -147,10 +153,9 @@
     // 手機：底部分頁列的「⋯ 更多」（✎ 🎹 🎤）
     $("railMore").addEventListener("click", (e) => {
       e.stopPropagation();
-      if (["ed", "midi", "sing"].includes(sideCur)) { openPanel(""); return; }
       $("railPop").hidden = !$("railPop").hidden;
     });
-    document.querySelectorAll("#railPop [data-pop]").forEach((b) => b.addEventListener("click", () => openPanel(b.dataset.pop)));
+    document.querySelectorAll("#railPop [data-pop]").forEach((b) => b.addEventListener("click", () => openPanel(b.dataset.pop === sideCur ? "" : b.dataset.pop)));
     document.addEventListener("click", (e) => { if (!$("railPop").hidden && !e.target.closest("#railPop")) $("railPop").hidden = true; });
     // 手機：抽屜往下滑關閉
     (function swipe() {
