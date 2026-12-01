@@ -68,65 +68,7 @@
       }
     }
 
-    // ---- 頁內對話框（不用 alert／confirm／prompt） ----
-    function dialog(o) {
-      return new Promise((done) => {
-        const w = $("libDlg"), body = $("dlgBody"), btns = $("dlgBtns");
-        $("dlgT").textContent = o.title || "";
-        $("dlgMsg").textContent = o.msg || "";
-        body.innerHTML = ""; btns.innerHTML = "";
-        let inp = null, sel = null, newInp = null, chk = null;
-        if (o.input != null) {
-          inp = document.createElement("input"); inp.type = "text"; inp.value = o.input; inp.placeholder = o.placeholder || "";
-          body.appendChild(inp);
-        }
-        if (o.folders) {
-          sel = document.createElement("select");
-          const opt = (v, t) => { const e = document.createElement("option"); e.value = v; e.textContent = t; sel.appendChild(e); };
-          opt("", "📚 樂譜庫（根目錄）");
-          o.folders.forEach((f) => opt(f, "　".repeat(f.split("/").length - 1) + "📁 " + leaf(f)));
-          opt("\u0000new", "＋ 新資料夾…");
-          sel.value = o.folder != null && o.folders.concat("").includes(o.folder) ? o.folder : "";
-          newInp = document.createElement("input"); newInp.type = "text"; newInp.placeholder = "新資料夾名稱，例：薩克斯風/練習曲"; newInp.hidden = true;
-          sel.addEventListener("change", () => { newInp.hidden = sel.value !== "\u0000new"; if (!newInp.hidden) newInp.focus(); });
-          body.append(sel, newInp);
-        }
-        if (o.check) {
-          const l = document.createElement("label"); l.className = "chk";
-          chk = document.createElement("input"); chk.type = "checkbox";
-          l.append(chk, document.createTextNode(" " + o.check)); body.appendChild(l);
-        }
-        const finish = (v) => {
-          w.hidden = true;
-          document.removeEventListener("keydown", onKey, true);
-          done(v);
-        };
-        const result = (b) => ({
-          v: b.v,
-          text: inp ? inp.value.trim() : "",
-          folder: sel ? (sel.value === "\u0000new" ? newInp.value.trim() : sel.value) : null,
-          isNew: sel ? sel.value === "\u0000new" : false,
-          check: chk ? chk.checked : false,
-        });
-        const all = (o.buttons || [{ v: "ok", label: "確定" }]).concat(o.noCancel ? [] : [{ v: null, label: "取消", alt: true }]);
-        let first = null;
-        all.forEach((b) => {
-          const e = document.createElement("button"); e.type = "button"; e.textContent = b.label;
-          if (b.danger) e.className = "danger-b"; else if (b.alt) e.className = "alt";
-          e.addEventListener("click", () => finish(b.v === null ? null : result(b)));
-          btns.appendChild(e);
-          if (!first) first = e;
-        });
-        const onKey = (e) => {
-          if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(null); }
-          else if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type === "text") { e.preventDefault(); first.click(); }
-        };
-        document.addEventListener("keydown", onKey, true);
-        w.hidden = false;
-        if (inp) { inp.focus(); inp.select(); } else first.focus();
-      });
-    }
-    $("libDlg").addEventListener("click", (e) => { if (e.target === $("libDlg")) $("dlgBtns").lastElementChild.click(); });
+    const dialog = uiDialog;
 
     // ---- ⋯ 選單 ----
     const pop = $("libPop");
@@ -156,6 +98,7 @@
         ["✎ 重新命名…", () => renameFile(it)],
         ["📁 移到資料夾…", () => askMove([it.file])],
         ["⬇ 下載原檔", () => downloadFiles([it.file])],
+        ["🕘 版本紀錄…", () => showHistory(it)],
         "-",
         ["🗑 刪除", () => deleteFiles([it.file]), "danger"],
       ]);
@@ -423,18 +366,23 @@
       closeFull(); drawRecentMenu(); showLogin(msg);
     }
     async function openLib(it) {
+      if (!(await neGuard())) return;
       err(""); setState("開啟中：" + it.title + "…");
       try {
         const r = await call("file", { raw: true, qs: "&f=" + encodeURIComponent(it.file) });
         const blob = await r.blob();
         await openAnyFile(new File([blob], leaf(it.file), { type: "application/octet-stream" }));
-        cur = it.file;
-        recent = [it.file].concat(recent.filter((f) => f !== it.file)).slice(0, 5); saveRecent();
+        setScoreSource({ type: "library", file: it.file, uploadedAt: it.uploadedAt });
+        markOpened(it.file);
         setState("");
         if (!$("libFull").hidden) closeFull();
         draw();
         if (isNarrow()) openPanel("");
       } catch (e) { setState(""); err("開啟失敗：" + e.message); }
+    }
+    function markOpened(f) {
+      cur = f;
+      recent = [f].concat(recent.filter((x) => x !== f)).slice(0, 5); saveRecent();
     }
     async function renameFile(it) {
       const r = await dialog({ title: "重新命名", msg: "位置：" + folderLabel(it.folder), input: it.title, buttons: [{ v: "ok", label: "改名" }] });
@@ -442,6 +390,7 @@
       await busy("改名失敗", async () => {
         const d = await call("rename", { json: { file: it.file, newName: r.text } });
         remap((f) => (f === it.file ? d.file : f));
+        scoreSourceRemap(it.file, d.file);
         setData(d);
       });
     }
@@ -454,6 +403,7 @@
         const ok = new Set(d.items.map((it) => it.file));
         const moved = new Map(files.map((f) => [f, joinPath(folder, leaf(f))]).filter(([, t]) => ok.has(t)));
         remap((f) => moved.get(f) || f);
+        moved.forEach((t, f) => scoreSourceRemap(f, t));
         setState(`已移動 ${moved.size} 首到「${folderLabel(folder)}」`);
         setData(d);
       });
@@ -480,7 +430,9 @@
         setState("處理中…");
         const d = await call("renameFolder", { json: { from, to } });
         const swap = (p) => (under(p, from) ? to + p.slice(from.length) : p);
-        remap((f) => { const i = f.lastIndexOf("/"); return i < 0 ? f : joinPath(swap(f.slice(0, i)), f.slice(i + 1)); });
+        const mv = (f) => { const i = f.lastIndexOf("/"); return i < 0 ? f : joinPath(swap(f.slice(0, i)), f.slice(i + 1)); };
+        remap(mv);
+        if (scoreSource.type === "library") scoreSourceRemap(scoreSource.file, mv(scoreSource.file));
         if (under(curFolder, from)) curFolder = swap(curFolder);
         if (lfFolder && under(lfFolder, from)) lfFolder = swap(lfFolder);
         [...folded].forEach((x) => { if (under(x, from)) { folded.delete(x); folded.add(swap(x)); } }); saveFold();
@@ -589,6 +541,35 @@
       setState(`完成：上傳 ${ok} 個` + (skip ? `，略過 ${skip} 個` : "") + (bad.length ? `，失敗 ${bad.length} 個` : ""));
       if (bad.length) err("上傳失敗：" + bad.join("、"));
     }
+
+    // ---- 版本紀錄（存回樂譜庫時自動備份的舊版） ----
+    async function showHistory(it) {
+      await busy("讀取版本紀錄失敗", async () => {
+        const d = await call("history", { json: { file: it.file } });
+        if (!d.versions.length) { await dialog({ title: "版本紀錄：" + it.title, msg: "還沒有舊版本。\n用「✎ 點選修改」改過並「💾 存回樂譜庫」後，每次存檔前的版本會自動備份（最多 5 版）。", buttons: [{ v: "ok", label: "知道了" }], noCancel: true }); return; }
+        const fmt = (s) => { const d2 = new Date(s); return isNaN(d2) ? s : `${d2.getMonth() + 1}/${d2.getDate()} ${String(d2.getHours()).padStart(2, "0")}:${String(d2.getMinutes()).padStart(2, "0")}`; };
+        const r = await dialog({ title: "版本紀錄：" + it.title, msg: "選一個舊版本還原（目前的版本會先備份，可以再還原回來）：", choices: d.versions.map((v) => [v.version, fmt(v.uploadedAt) + "（" + fmtSize(v.size) + "）"]), buttons: [{ v: "ok", label: "還原這個版本" }] });
+        if (!r) return;
+        const d2 = await call("restore", { json: { file: it.file, version: r.choice } });
+        setData(d2);
+        setState("已還原「" + it.title + "」的舊版本");
+        if (cur === it.file && scoreSource.type === "library" && scoreSource.file === it.file) {
+          if (neDirty) setState("已還原舊版本；目前開著的是你修改中的內容，要看舊版請重新開啟這首。");
+          else openLib(findItem(it.file));
+        }
+      });
+    }
+
+    // ---- 給其他功能用（點選修改的存檔） ----
+    libBridge = {
+      loggedIn: () => !!key && !$("libMain").hidden,
+      call: (a, opt) => call(a, opt),
+      setData: (d) => setData(d),
+      folders: () => allFolders(),
+      findItem: (f) => findItem(f),
+      opened: (f) => { markOpened(f); draw(); },
+      ensure: async () => { if (!key) return false; if (!items.length && !extraFolders.length) { try { setData(await call("list")); $("libLogin").hidden = true; $("libMain").hidden = false; loaded = true; } catch (e) { return false; } } return true; },
+    };
 
     // ---- 事件 ----
     $("libLoginBtn").addEventListener("click", () => {

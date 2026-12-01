@@ -39,6 +39,76 @@
     });
     LAYOUT_IDS.forEach((id) => { $(id).addEventListener("input", saveLayout); $(id).addEventListener("change", saveLayout); });
   })();
+  // ---- 頁內對話框（不用 alert／confirm／prompt） ----
+  function uiDialog(o) {
+    return new Promise((done) => {
+      const w = $("libDlg"), body = $("dlgBody"), btns = $("dlgBtns");
+      $("dlgT").textContent = o.title || "";
+      $("dlgMsg").textContent = o.msg || "";
+      body.innerHTML = ""; btns.innerHTML = "";
+      let inp = null, sel = null, newInp = null, chk = null;
+      if (o.input != null) {
+        inp = document.createElement("input"); inp.type = "text"; inp.value = o.input; inp.placeholder = o.placeholder || "";
+        body.appendChild(inp);
+      }
+      if (o.folders) {
+        sel = document.createElement("select");
+        const opt = (v, t) => { const e = document.createElement("option"); e.value = v; e.textContent = t; sel.appendChild(e); };
+        opt("", "📚 樂譜庫（根目錄）");
+        o.folders.forEach((f) => opt(f, "　".repeat(f.split("/").length - 1) + "📁 " + leaf(f)));
+        opt("\u0000new", "＋ 新資料夾…");
+        sel.value = o.folder != null && o.folders.concat("").includes(o.folder) ? o.folder : "";
+        newInp = document.createElement("input"); newInp.type = "text"; newInp.placeholder = "新資料夾名稱，例：薩克斯風/練習曲"; newInp.hidden = true;
+        sel.addEventListener("change", () => { newInp.hidden = sel.value !== "\u0000new"; if (!newInp.hidden) newInp.focus(); });
+        body.append(sel, newInp);
+      }
+      let chs = null;
+      if (o.choices) {
+        chs = document.createElement("div"); chs.className = "dlg-choices";
+        o.choices.forEach(([v, t], i) => {
+          const l = document.createElement("label"); l.className = "chk";
+          const rd = document.createElement("input"); rd.type = "radio"; rd.name = "dlgChoice"; rd.value = v; rd.checked = i === 0;
+          l.append(rd, document.createTextNode(" " + t)); chs.appendChild(l);
+        });
+        body.appendChild(chs);
+      }
+      if (o.check) {
+        const l = document.createElement("label"); l.className = "chk";
+        chk = document.createElement("input"); chk.type = "checkbox";
+        l.append(chk, document.createTextNode(" " + o.check)); body.appendChild(l);
+      }
+      const finish = (v) => {
+        w.hidden = true;
+        document.removeEventListener("keydown", onKey, true);
+        done(v);
+      };
+      const result = (b) => ({
+        v: b.v,
+        text: inp ? inp.value.trim() : "",
+        folder: sel ? (sel.value === "\u0000new" ? newInp.value.trim() : sel.value) : null,
+        isNew: sel ? sel.value === "\u0000new" : false,
+        check: chk ? chk.checked : false,
+        choice: chs ? (chs.querySelector("input:checked") || {}).value : null,
+      });
+      const all = (o.buttons || [{ v: "ok", label: "確定" }]).concat(o.noCancel ? [] : [{ v: null, label: "取消", alt: true }]);
+      let first = null;
+      all.forEach((b) => {
+        const e = document.createElement("button"); e.type = "button"; e.textContent = b.label;
+        if (b.danger) e.className = "danger-b"; else if (b.alt) e.className = "alt";
+        e.addEventListener("click", () => finish(b.v === null ? null : result(b)));
+        btns.appendChild(e);
+        if (!first) first = e;
+      });
+      const onKey = (e) => {
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(null); }
+        else if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type === "text") { e.preventDefault(); first.click(); }
+      };
+      document.addEventListener("keydown", onKey, true);
+      w.hidden = false;
+      if (inp) { inp.focus(); inp.select(); } else first.focus();
+    });
+  }
+  $("libDlg").addEventListener("click", (e) => { if (e.target === $("libDlg")) $("dlgBtns").lastElementChild.click(); });
   // ---------- 上方選單（開啟／新增／速度／匯出） ----------
   (function initMenus() {
     const menus = [...document.querySelectorAll(".top details.menu")];
@@ -62,6 +132,7 @@
     sideCur = name;
     document.querySelectorAll("#rail [data-panel]").forEach((b) => b.classList.toggle("on", b.dataset.panel === name));
     if (!isNarrow()) store.set(SIDE_KEY, name || "none");
+    neSync();
   }
   (function initSide() {
     document.querySelectorAll("#rail [data-panel]").forEach((b) => b.addEventListener("click", () => {

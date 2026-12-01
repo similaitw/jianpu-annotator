@@ -73,6 +73,7 @@
 
   async function loadGenerated(xml, title) {
     await loadText(xml, false);
+    setScoreSource({ type: "generated" });
     if (title) { $("title").value = title; $("title").dataset.touched = "1"; render(); showMeta(); }
   }
 

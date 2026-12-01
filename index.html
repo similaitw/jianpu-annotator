@@ -2,6 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>簡譜標註器</title>
+<link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif;background:#eef1f4;color:#1b2430}
@@ -61,6 +62,40 @@ details.sec>summary{font-size:13px;font-weight:700;color:#334;cursor:pointer}
 .side-hint{margin:14px 0 4px}
 .sg-top{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px}
 .sg-tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+#sheet.editing svg *{pointer-events:none}
+#sheet.editing svg rect.nh{pointer-events:all;cursor:pointer}
+#sheet.editing svg rect.nh:hover{fill:rgba(255,152,0,.12)}
+#sheet svg rect.nh.nsel{fill:rgba(255,152,0,.22);stroke:#f08c00;stroke-width:1.6}
+.ne-none{margin:4px 0 10px;line-height:1.7;font-size:13px}
+.ne-insp{border:1px solid #f3c58a;background:#fffaf2;border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.ne-head{display:flex;align-items:center;gap:4px}
+.ne-head b{font-size:14px}
+.ne-sp{flex:1}
+.ne-sm{padding:4px 8px;font-size:13px}
+.ne-cur{font-size:15px;margin:4px 0 8px;color:#1b2430}
+.ne-cur b{font-size:18px}
+.ne-row{display:flex;gap:6px;align-items:flex-start;margin:5px 0}
+.ne-l{flex:0 0 30px;font-size:12px;color:#667;padding-top:7px}
+.ne-btns{flex:1;display:flex;flex-wrap:wrap;gap:4px}
+.ne-btns button{padding:5px 8px;font-size:13px;background:#fff;color:#1b2430;border-color:#c5ccd5;margin:0}
+.ne-btns button:hover:not(:disabled){border-color:#2b6cb0;color:#2b6cb0}
+.ne-btns button.on{background:#2b6cb0;color:#fff;border-color:#2b6cb0}
+.ne-btns button:disabled{opacity:.4;cursor:not-allowed}
+.ne-digits button{flex:1 1 0;min-width:0;font-size:15px;font-weight:600}
+.ne-ly select{width:auto;flex:none}
+.ne-ly input[type=text]{flex:1;width:auto!important;min-width:0}
+.ne-msg{font-size:13px;color:#b45309;min-height:18px;margin-top:4px}
+.ne-msg.ok{color:#1b5e20}
+.ne-foot{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ne-foot label.chk{padding:0;margin-left:auto;font-size:13px}
+.ne-dirty{color:#c2410c;font-weight:700}
+.ne-dock{position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid #d5dbe2;box-shadow:0 -4px 16px rgba(0,0,0,.12);padding:8px 10px calc(8px + env(safe-area-inset-bottom));max-height:48vh;overflow:auto}
+.ne-dock[hidden]{display:none}
+.ne-dock .ne-insp{margin-bottom:6px}
+body.ne-docked .main{padding-bottom:52vh}
+@media print{.ne-dock{display:none!important}}
+.meta .ne-dirty{margin-left:8px;font-size:12px}
+.ne-keys{font-size:12px;border-collapse:collapse;margin:6px 0}.ne-keys td{padding:2px 8px 2px 0;color:#445}.ne-keys td:first-child{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;color:#1b2430}
 .menu-h{font-size:12px;color:#778;padding:4px 10px 2px}
 #recentList .mi{overflow:hidden;text-overflow:ellipsis;max-width:280px}
 .lib-bar{display:flex;gap:6px;align-items:center}
@@ -99,6 +134,7 @@ button.alt.danger{border-color:#e3a8a0}
 #dlgMsg{font-size:14px;color:#334;margin-bottom:10px;white-space:pre-line;word-break:break-all}
 #dlgBody input[type=text],#dlgBody select{width:100%;margin-bottom:8px}
 #dlgBody label.chk{font-size:13px}
+.dlg-choices{max-height:40vh;overflow:auto;margin-bottom:8px}.dlg-choices label.chk{padding:4px 0}
 .dlg-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:6px}
 button.danger-b{background:#b42318;border-color:#b42318;color:#fff}
 .lib-full{position:fixed;inset:0;z-index:60;background:#f4f6f9;display:flex;flex-direction:column}
@@ -193,7 +229,7 @@ input[type=file]{display:none}
 .row{break-inside:avoid;margin-bottom:4px}
 .row svg{display:block}
 @page{size:A4;margin:10mm}
-@media print{body{background:#fff}.top,.rail,.side,#err,.lib-full,.pop,.dlg-wrap{display:none!important}.shell{display:block;height:auto}.main{overflow:visible;padding:0}.page{box-shadow:none;margin:0;padding:0;width:auto;max-width:none}}
+@media print{rect.nh{fill:none!important;stroke:none!important}body{background:#fff}.top,.rail,.side,#err,.lib-full,.pop,.dlg-wrap{display:none!important}.shell{display:block;height:auto}.main{overflow:visible;padding:0}.page{box-shadow:none;margin:0;padding:0;width:auto;max-width:none}}
 </style></head><body>
 <header class="top">
 <h2 class="brand"><span class="full">簡譜標註器</span><span class="short">簡譜</span></h2>
@@ -232,7 +268,7 @@ input[type=file]{display:none}
 <button type="button" data-panel="tag" data-tip="標註與移調" aria-label="標註與移調">🎼</button>
 <button type="button" data-panel="info" data-tip="標題與歌詞" aria-label="標題與歌詞">📝</button>
 <button type="button" data-panel="lay" data-tip="版面" aria-label="版面">📐</button>
-<button type="button" data-panel="ed" data-tip="線上編寫" aria-label="線上編寫">✎</button>
+<button type="button" data-panel="ed" data-tip="編寫與修改" aria-label="編寫與修改">✎</button>
 <button type="button" data-panel="midi" data-tip="MIDI" aria-label="MIDI">🎹</button>
 <button type="button" data-panel="sing" data-tip="唱歌輸入" aria-label="唱歌輸入">🎤</button>
 </nav>
@@ -321,7 +357,33 @@ input[type=file]{display:none}
 <div class="hint" style="margin-top:10px">設定會自動存在這個瀏覽器，下次開啟沿用。</div>
 </section>
 
-<section id="edPanel" class="panel sp" data-p="ed" hidden><h3>✎ 線上編寫（簡譜文字輸入）</h3>
+<section id="edPanel" class="panel sp" data-p="ed" hidden><h3>✎ 編寫與修改</h3>
+<div class="seg" id="neTabs" style="margin-bottom:10px"><button type="button" data-ne-tab="pick">點選修改</button><button type="button" data-ne-tab="text">文字輸入</button></div>
+<div id="nePick">
+<div id="neInspWrap">
+<div id="neNone" class="hint ne-none">在樂譜上<b>點一個音</b>就能修改。也可以用鍵盤：← → 換音、1–7 改音高、[ ] 改音值、Ctrl+Z 復原（快速鍵見下方）。</div>
+<div id="neInsp" class="ne-insp" hidden>
+<div class="ne-head"><b id="nePos"></b><span class="ne-sp"></span><button type="button" id="nePrev" class="alt ne-sm" title="上一個音（←）">◀</button><button type="button" id="neNext" class="alt ne-sm" title="下一個音（→）">▶</button><button type="button" id="neDone" class="alt ne-sm" title="結束修改">✓ 完成</button></div>
+<div id="neCur" class="ne-cur"></div>
+<div class="ne-row"><span class="ne-l">音高</span><div class="ne-btns ne-digits" id="neDigits"><button type="button" data-d="1">1</button><button type="button" data-d="2">2</button><button type="button" data-d="3">3</button><button type="button" data-d="4">4</button><button type="button" data-d="5">5</button><button type="button" data-d="6">6</button><button type="button" data-d="7">7</button></div></div>
+<div class="ne-row"><span class="ne-l"></span><div class="ne-btns"><button type="button" data-ne-act="octDown" title="Shift+↓">低八度</button><button type="button" data-ne-act="octUp" title="Shift+↑">高八度</button><button type="button" data-ne-act="sharp" title="+">♯</button><button type="button" data-ne-act="flat" title="-">♭</button><button type="button" data-ne-act="natural">♮</button></div></div>
+<div class="ne-row"><span class="ne-l">音值</span><div class="ne-btns" id="neDurs"><button type="button" data-q="4">全</button><button type="button" data-q="2">二分</button><button type="button" data-q="1">四分</button><button type="button" data-q="0.5">八分</button><button type="button" data-q="0.25">十六分</button><button type="button" data-ne-act="dot" id="neDot" title=".">附點</button></div></div>
+<div class="ne-row"><span class="ne-l">其他</span><div class="ne-btns"><button type="button" data-ne-act="rest" title="0 或 Delete">變休止符</button><button type="button" data-ne-act="tie" id="neTie" title="T">連到下一音 ⌒</button><button type="button" data-ne-act="split">拆成兩個</button><button type="button" data-ne-act="merge">和下一個合併</button></div></div>
+<div class="ne-row"><span class="ne-l">歌詞</span><div class="ne-btns ne-ly"><select id="neVerse" title="第幾段"></select><input id="neLyric" type="text" placeholder="這個音的字（Enter 套用）"></div></div>
+<div id="neMsg" class="ne-msg"></div>
+</div>
+<div class="ne-foot"><button type="button" id="neUndo" class="alt">↶ 復原</button><button type="button" id="neRedo" class="alt">↷ 重做</button><label class="chk"><input id="neSound" type="checkbox" checked>發出聲音</label></div>
+</div>
+<div class="sec"><div class="sec-t">存檔 <span id="neDirtyTag" class="ne-dirty" hidden>● 未存檔</span></div>
+<div class="mi-row"><button type="button" id="neSaveBack" hidden>💾 存回樂譜庫</button><button type="button" id="neSaveAs" class="alt" hidden>另存到樂譜庫…</button><button type="button" id="neDl" class="alt">⬇ 下載 MusicXML</button></div>
+<div id="neSrc" class="hint"></div>
+</div>
+<details class="sec"><summary>鍵盤快速鍵</summary>
+<table class="ne-keys"><tr><td>← →</td><td>上一個／下一個音</td></tr><tr><td>1–7</td><td>改成該簡譜音</td></tr><tr><td>0、Delete</td><td>變休止符</td></tr><tr><td>↑ ↓</td><td>上／下一個音級</td></tr><tr><td>Shift+↑ ↓</td><td>升／降八度</td></tr><tr><td>+ −</td><td>升／降半音</td></tr><tr><td>[ ]</td><td>音值減半／加倍</td></tr><tr><td>.</td><td>附點</td></tr><tr><td>T</td><td>連結線到下一音</td></tr><tr><td>Ctrl+Z／Ctrl+Y</td><td>復原／重做</td></tr><tr><td>Ctrl+S</td><td>存檔</td></tr><tr><td>空白鍵</td><td>從選取的音開始播放／停止</td></tr><tr><td>Esc</td><td>取消選取</td></tr></table>
+<div class="hint">音高跟著「🎼 調式」：絕對音時 1–7＝C D E F G A B；首調時是該調的音階。八度取最接近原本的音。</div>
+</details>
+</div>
+<div id="neText" hidden>
 <div class="grid">
 <label>標題<input id="edTitle" type="text"></label>
 <label>調號<select id="edKey"></select></label>
@@ -339,6 +401,7 @@ input[type=file]{display:none}
 <code>-</code> 延長一拍（<code>5 - - -</code> 是全音符）；<code>_</code> 縮短一半（<code>1_ 2_</code> 是兩個八分、<code>1__</code> 十六分）；<code>.</code> 附點（<code>5.</code>）；<code>~</code> 連結線（<code>5 ~ 5</code>）；<code>|</code> 小節線只是方便閱讀，小節是依拍號自動切的。
 首調時小調以 6 為主音（調號選它的關係大調）。輸入後約半秒自動更新樂譜，可以直接「匯出 → MusicXML」。也可以用「🎹 MIDI」面板接鍵盤輸入。
 </div></details>
+</div>
 </section>
 
 <section id="midiPanel" class="panel sp" data-p="midi" hidden><h3>🎹 MIDI</h3>
@@ -437,6 +500,7 @@ input[type=file]{display:none}
 </div>
 <div id="lfDrop" class="lib-drop" hidden><div>放開就上傳到：<br><b></b></div></div>
 </div>
+<div id="neDock" class="ne-dock" hidden></div>
 <div id="libPop" class="pop" hidden></div>
 <div id="libDlg" class="dlg-wrap" hidden><div class="dlg" role="dialog" aria-modal="true"><h4 id="dlgT"></h4><div id="dlgMsg"></div><div id="dlgBody"></div><div id="dlgBtns" class="dlg-btns"></div></div></div>
 <script>/*!
@@ -967,6 +1031,8 @@ input[type=file]{display:none}
           rc.setAttribute("rx", 4);
           rc.setAttribute("stroke", "none");
           rc.setAttribute("fill", "none");
+          rc.setAttribute("class", "nh");
+          rc.dataset.m = r0 + bi; rc.dataset.i = i;
           svg.insertBefore(rc, g);
           n.hl = rc;
         });
@@ -1057,6 +1123,7 @@ input[type=file]{display:none}
         svgEl(g, "path", { d: `M${x1} ${top} Q${(x1 + x2) / 2} ${top - 2 * h} ${x2} ${top}`, fill: "none", stroke: "#000", "stroke-width": 1.1, "stroke-linecap": "round" });
       });
     }
+    neAfterRender();
   }
 
   // ---------- 播放與匯出 ----------
@@ -1072,6 +1139,7 @@ input[type=file]{display:none}
       m.notes.forEach((n) => (end = Math.max(end, n.start + n.dur)));
       const len = end > 0 ? Math.max(end, 0) : full;
       m.notes.forEach((n) => {
+        n.tq = off + n.start;
         if (n.rest) return;
         const t = off + n.start;
         ns.push({ n, t, dur: n.dur });
@@ -1092,7 +1160,7 @@ input[type=file]{display:none}
     if (curHl) { curHl.setAttribute("fill", "none"); curHl = null; }
     $("play").textContent = "▶ 播放";
   }
-  function startPlay() {
+  function startPlay(fromQ) {
     if (!parsed) return;
     stopPlay();
     tl = timeline();
@@ -1100,11 +1168,13 @@ input[type=file]{display:none}
     spq = 60 / bpm;
     actx = new (window.AudioContext || window.webkitAudioContext)();
     const ctx = actx;
-    t0 = ctx.currentTime + 0.15;
+    const q0 = fromQ || 0;
+    t0 = ctx.currentTime + 0.15 - q0 * spq;
     const master = ctx.createGain();
     master.gain.value = 0.28;
     master.connect(ctx.destination);
     tl.audio.forEach((e) => {
+      if (e.t < q0 - 1e-6) return;
       const f = 440 * Math.pow(2, (e.midi - 69) / 12);
       const st = t0 + e.t * spq, du = Math.max(0.08, e.dur * spq * 0.97);
       const g = ctx.createGain();
@@ -1199,6 +1269,7 @@ input[type=file]{display:none}
     return out;
   }
 
+  let libBridge = null; // 樂譜庫（library.js）提供給點選修改存檔用
   const store = { get(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
     // =====================================================================
   //  匯入 MIDI → MusicXML、線上編寫（簡譜文字輸入）→ MusicXML
@@ -1275,6 +1346,7 @@ input[type=file]{display:none}
 
   async function loadGenerated(xml, title) {
     await loadText(xml, false);
+    setScoreSource({ type: "generated" });
     if (title) { $("title").value = title; $("title").dataset.touched = "1"; render(); showMeta(); }
   }
 
@@ -1555,6 +1627,76 @@ input[type=file]{display:none}
     });
     LAYOUT_IDS.forEach((id) => { $(id).addEventListener("input", saveLayout); $(id).addEventListener("change", saveLayout); });
   })();
+  // ---- 頁內對話框（不用 alert／confirm／prompt） ----
+  function uiDialog(o) {
+    return new Promise((done) => {
+      const w = $("libDlg"), body = $("dlgBody"), btns = $("dlgBtns");
+      $("dlgT").textContent = o.title || "";
+      $("dlgMsg").textContent = o.msg || "";
+      body.innerHTML = ""; btns.innerHTML = "";
+      let inp = null, sel = null, newInp = null, chk = null;
+      if (o.input != null) {
+        inp = document.createElement("input"); inp.type = "text"; inp.value = o.input; inp.placeholder = o.placeholder || "";
+        body.appendChild(inp);
+      }
+      if (o.folders) {
+        sel = document.createElement("select");
+        const opt = (v, t) => { const e = document.createElement("option"); e.value = v; e.textContent = t; sel.appendChild(e); };
+        opt("", "📚 樂譜庫（根目錄）");
+        o.folders.forEach((f) => opt(f, "　".repeat(f.split("/").length - 1) + "📁 " + leaf(f)));
+        opt("\u0000new", "＋ 新資料夾…");
+        sel.value = o.folder != null && o.folders.concat("").includes(o.folder) ? o.folder : "";
+        newInp = document.createElement("input"); newInp.type = "text"; newInp.placeholder = "新資料夾名稱，例：薩克斯風/練習曲"; newInp.hidden = true;
+        sel.addEventListener("change", () => { newInp.hidden = sel.value !== "\u0000new"; if (!newInp.hidden) newInp.focus(); });
+        body.append(sel, newInp);
+      }
+      let chs = null;
+      if (o.choices) {
+        chs = document.createElement("div"); chs.className = "dlg-choices";
+        o.choices.forEach(([v, t], i) => {
+          const l = document.createElement("label"); l.className = "chk";
+          const rd = document.createElement("input"); rd.type = "radio"; rd.name = "dlgChoice"; rd.value = v; rd.checked = i === 0;
+          l.append(rd, document.createTextNode(" " + t)); chs.appendChild(l);
+        });
+        body.appendChild(chs);
+      }
+      if (o.check) {
+        const l = document.createElement("label"); l.className = "chk";
+        chk = document.createElement("input"); chk.type = "checkbox";
+        l.append(chk, document.createTextNode(" " + o.check)); body.appendChild(l);
+      }
+      const finish = (v) => {
+        w.hidden = true;
+        document.removeEventListener("keydown", onKey, true);
+        done(v);
+      };
+      const result = (b) => ({
+        v: b.v,
+        text: inp ? inp.value.trim() : "",
+        folder: sel ? (sel.value === "\u0000new" ? newInp.value.trim() : sel.value) : null,
+        isNew: sel ? sel.value === "\u0000new" : false,
+        check: chk ? chk.checked : false,
+        choice: chs ? (chs.querySelector("input:checked") || {}).value : null,
+      });
+      const all = (o.buttons || [{ v: "ok", label: "確定" }]).concat(o.noCancel ? [] : [{ v: null, label: "取消", alt: true }]);
+      let first = null;
+      all.forEach((b) => {
+        const e = document.createElement("button"); e.type = "button"; e.textContent = b.label;
+        if (b.danger) e.className = "danger-b"; else if (b.alt) e.className = "alt";
+        e.addEventListener("click", () => finish(b.v === null ? null : result(b)));
+        btns.appendChild(e);
+        if (!first) first = e;
+      });
+      const onKey = (e) => {
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(null); }
+        else if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type === "text") { e.preventDefault(); first.click(); }
+      };
+      document.addEventListener("keydown", onKey, true);
+      w.hidden = false;
+      if (inp) { inp.focus(); inp.select(); } else first.focus();
+    });
+  }
+  $("libDlg").addEventListener("click", (e) => { if (e.target === $("libDlg")) $("dlgBtns").lastElementChild.click(); });
   // ---------- 上方選單（開啟／新增／速度／匯出） ----------
   (function initMenus() {
     const menus = [...document.querySelectorAll(".top details.menu")];
@@ -1578,6 +1720,7 @@ input[type=file]{display:none}
     sideCur = name;
     document.querySelectorAll("#rail [data-panel]").forEach((b) => b.classList.toggle("on", b.dataset.panel === name));
     if (!isNarrow()) store.set(SIDE_KEY, name || "none");
+    neSync();
   }
   (function initSide() {
     document.querySelectorAll("#rail [data-panel]").forEach((b) => b.addEventListener("click", () => {
@@ -2119,65 +2262,7 @@ input[type=file]{display:none}
       }
     }
 
-    // ---- 頁內對話框（不用 alert／confirm／prompt） ----
-    function dialog(o) {
-      return new Promise((done) => {
-        const w = $("libDlg"), body = $("dlgBody"), btns = $("dlgBtns");
-        $("dlgT").textContent = o.title || "";
-        $("dlgMsg").textContent = o.msg || "";
-        body.innerHTML = ""; btns.innerHTML = "";
-        let inp = null, sel = null, newInp = null, chk = null;
-        if (o.input != null) {
-          inp = document.createElement("input"); inp.type = "text"; inp.value = o.input; inp.placeholder = o.placeholder || "";
-          body.appendChild(inp);
-        }
-        if (o.folders) {
-          sel = document.createElement("select");
-          const opt = (v, t) => { const e = document.createElement("option"); e.value = v; e.textContent = t; sel.appendChild(e); };
-          opt("", "📚 樂譜庫（根目錄）");
-          o.folders.forEach((f) => opt(f, "　".repeat(f.split("/").length - 1) + "📁 " + leaf(f)));
-          opt("\u0000new", "＋ 新資料夾…");
-          sel.value = o.folder != null && o.folders.concat("").includes(o.folder) ? o.folder : "";
-          newInp = document.createElement("input"); newInp.type = "text"; newInp.placeholder = "新資料夾名稱，例：薩克斯風/練習曲"; newInp.hidden = true;
-          sel.addEventListener("change", () => { newInp.hidden = sel.value !== "\u0000new"; if (!newInp.hidden) newInp.focus(); });
-          body.append(sel, newInp);
-        }
-        if (o.check) {
-          const l = document.createElement("label"); l.className = "chk";
-          chk = document.createElement("input"); chk.type = "checkbox";
-          l.append(chk, document.createTextNode(" " + o.check)); body.appendChild(l);
-        }
-        const finish = (v) => {
-          w.hidden = true;
-          document.removeEventListener("keydown", onKey, true);
-          done(v);
-        };
-        const result = (b) => ({
-          v: b.v,
-          text: inp ? inp.value.trim() : "",
-          folder: sel ? (sel.value === "\u0000new" ? newInp.value.trim() : sel.value) : null,
-          isNew: sel ? sel.value === "\u0000new" : false,
-          check: chk ? chk.checked : false,
-        });
-        const all = (o.buttons || [{ v: "ok", label: "確定" }]).concat(o.noCancel ? [] : [{ v: null, label: "取消", alt: true }]);
-        let first = null;
-        all.forEach((b) => {
-          const e = document.createElement("button"); e.type = "button"; e.textContent = b.label;
-          if (b.danger) e.className = "danger-b"; else if (b.alt) e.className = "alt";
-          e.addEventListener("click", () => finish(b.v === null ? null : result(b)));
-          btns.appendChild(e);
-          if (!first) first = e;
-        });
-        const onKey = (e) => {
-          if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(null); }
-          else if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type === "text") { e.preventDefault(); first.click(); }
-        };
-        document.addEventListener("keydown", onKey, true);
-        w.hidden = false;
-        if (inp) { inp.focus(); inp.select(); } else first.focus();
-      });
-    }
-    $("libDlg").addEventListener("click", (e) => { if (e.target === $("libDlg")) $("dlgBtns").lastElementChild.click(); });
+    const dialog = uiDialog;
 
     // ---- ⋯ 選單 ----
     const pop = $("libPop");
@@ -2207,6 +2292,7 @@ input[type=file]{display:none}
         ["✎ 重新命名…", () => renameFile(it)],
         ["📁 移到資料夾…", () => askMove([it.file])],
         ["⬇ 下載原檔", () => downloadFiles([it.file])],
+        ["🕘 版本紀錄…", () => showHistory(it)],
         "-",
         ["🗑 刪除", () => deleteFiles([it.file]), "danger"],
       ]);
@@ -2474,18 +2560,23 @@ input[type=file]{display:none}
       closeFull(); drawRecentMenu(); showLogin(msg);
     }
     async function openLib(it) {
+      if (!(await neGuard())) return;
       err(""); setState("開啟中：" + it.title + "…");
       try {
         const r = await call("file", { raw: true, qs: "&f=" + encodeURIComponent(it.file) });
         const blob = await r.blob();
         await openAnyFile(new File([blob], leaf(it.file), { type: "application/octet-stream" }));
-        cur = it.file;
-        recent = [it.file].concat(recent.filter((f) => f !== it.file)).slice(0, 5); saveRecent();
+        setScoreSource({ type: "library", file: it.file, uploadedAt: it.uploadedAt });
+        markOpened(it.file);
         setState("");
         if (!$("libFull").hidden) closeFull();
         draw();
         if (isNarrow()) openPanel("");
       } catch (e) { setState(""); err("開啟失敗：" + e.message); }
+    }
+    function markOpened(f) {
+      cur = f;
+      recent = [f].concat(recent.filter((x) => x !== f)).slice(0, 5); saveRecent();
     }
     async function renameFile(it) {
       const r = await dialog({ title: "重新命名", msg: "位置：" + folderLabel(it.folder), input: it.title, buttons: [{ v: "ok", label: "改名" }] });
@@ -2493,6 +2584,7 @@ input[type=file]{display:none}
       await busy("改名失敗", async () => {
         const d = await call("rename", { json: { file: it.file, newName: r.text } });
         remap((f) => (f === it.file ? d.file : f));
+        scoreSourceRemap(it.file, d.file);
         setData(d);
       });
     }
@@ -2505,6 +2597,7 @@ input[type=file]{display:none}
         const ok = new Set(d.items.map((it) => it.file));
         const moved = new Map(files.map((f) => [f, joinPath(folder, leaf(f))]).filter(([, t]) => ok.has(t)));
         remap((f) => moved.get(f) || f);
+        moved.forEach((t, f) => scoreSourceRemap(f, t));
         setState(`已移動 ${moved.size} 首到「${folderLabel(folder)}」`);
         setData(d);
       });
@@ -2531,7 +2624,9 @@ input[type=file]{display:none}
         setState("處理中…");
         const d = await call("renameFolder", { json: { from, to } });
         const swap = (p) => (under(p, from) ? to + p.slice(from.length) : p);
-        remap((f) => { const i = f.lastIndexOf("/"); return i < 0 ? f : joinPath(swap(f.slice(0, i)), f.slice(i + 1)); });
+        const mv = (f) => { const i = f.lastIndexOf("/"); return i < 0 ? f : joinPath(swap(f.slice(0, i)), f.slice(i + 1)); };
+        remap(mv);
+        if (scoreSource.type === "library") scoreSourceRemap(scoreSource.file, mv(scoreSource.file));
         if (under(curFolder, from)) curFolder = swap(curFolder);
         if (lfFolder && under(lfFolder, from)) lfFolder = swap(lfFolder);
         [...folded].forEach((x) => { if (under(x, from)) { folded.delete(x); folded.add(swap(x)); } }); saveFold();
@@ -2640,6 +2735,35 @@ input[type=file]{display:none}
       setState(`完成：上傳 ${ok} 個` + (skip ? `，略過 ${skip} 個` : "") + (bad.length ? `，失敗 ${bad.length} 個` : ""));
       if (bad.length) err("上傳失敗：" + bad.join("、"));
     }
+
+    // ---- 版本紀錄（存回樂譜庫時自動備份的舊版） ----
+    async function showHistory(it) {
+      await busy("讀取版本紀錄失敗", async () => {
+        const d = await call("history", { json: { file: it.file } });
+        if (!d.versions.length) { await dialog({ title: "版本紀錄：" + it.title, msg: "還沒有舊版本。\n用「✎ 點選修改」改過並「💾 存回樂譜庫」後，每次存檔前的版本會自動備份（最多 5 版）。", buttons: [{ v: "ok", label: "知道了" }], noCancel: true }); return; }
+        const fmt = (s) => { const d2 = new Date(s); return isNaN(d2) ? s : `${d2.getMonth() + 1}/${d2.getDate()} ${String(d2.getHours()).padStart(2, "0")}:${String(d2.getMinutes()).padStart(2, "0")}`; };
+        const r = await dialog({ title: "版本紀錄：" + it.title, msg: "選一個舊版本還原（目前的版本會先備份，可以再還原回來）：", choices: d.versions.map((v) => [v.version, fmt(v.uploadedAt) + "（" + fmtSize(v.size) + "）"]), buttons: [{ v: "ok", label: "還原這個版本" }] });
+        if (!r) return;
+        const d2 = await call("restore", { json: { file: it.file, version: r.choice } });
+        setData(d2);
+        setState("已還原「" + it.title + "」的舊版本");
+        if (cur === it.file && scoreSource.type === "library" && scoreSource.file === it.file) {
+          if (neDirty) setState("已還原舊版本；目前開著的是你修改中的內容，要看舊版請重新開啟這首。");
+          else openLib(findItem(it.file));
+        }
+      });
+    }
+
+    // ---- 給其他功能用（點選修改的存檔） ----
+    libBridge = {
+      loggedIn: () => !!key && !$("libMain").hidden,
+      call: (a, opt) => call(a, opt),
+      setData: (d) => setData(d),
+      folders: () => allFolders(),
+      findItem: (f) => findItem(f),
+      opened: (f) => { markOpened(f); draw(); },
+      ensure: async () => { if (!key) return false; if (!items.length && !extraFolders.length) { try { setData(await call("list")); $("libLogin").hidden = true; $("libMain").hidden = false; loaded = true; } catch (e) { return false; } } return true; },
+    };
 
     // ---- 事件 ----
     $("libLoginBtn").addEventListener("click", () => {
@@ -2993,6 +3117,802 @@ input[type=file]{display:none}
     return new XMLSerializer().serializeToString(doc);
   }
 
+    // 狀態用 var：layout.js 初始化時就會呼叫 neSync()（早於這段執行）
+  // =====================================================================
+  //  點選音符修改：直接改 MusicXML DOM（每個音的 n.el），序列化成 origText 後重新 parse＋render
+  //  只處理第一聲部；和弦只改最高音；連音只能改音高。
+  // =====================================================================
+  var neOn = false;          // 編輯模式
+  var neSel = null;          // 選取的音 { m: 小節索引, i: 音索引 }（對應 parsed.measures[m].notes[i]）
+  var neTab = "pick";        // ✎ 面板分頁：pick＝點選修改、text＝文字輸入
+  var neUndo = [], neRedo = [];
+  var neDirty = false;
+  var scoreSource = { type: "sample" }; // library {file, uploadedAt} | local {name} | sample | generated
+  var neDraftTimer = 0, neActx = null;
+  const NE_EPS = 1e-6;
+  // 可記譜的音值（四分音符＝1）：[長度, type, 附點數]
+  const NE_TYPES = [[6, "whole", 1], [4, "whole", 0], [3, "half", 1], [2, "half", 0], [1.5, "quarter", 1], [1, "quarter", 0], [0.75, "eighth", 1], [0.5, "eighth", 0], [0.375, "16th", 1], [0.25, "16th", 0], [0.125, "32nd", 0]];
+  const NE_DUR_ZH = { whole: "全音符", half: "二分音符", quarter: "四分音符", eighth: "八分音符", "16th": "十六分音符", "32nd": "三十二分音符" };
+  // MusicXML <note> 子元素的規定順序（插入新元素時照這個順序，MuseScore 才讀得乾淨）
+  const NE_ORDER = ["grace", "cue", "chord", "pitch", "unpitched", "rest", "duration", "tie", "instrument", "voice", "type", "dot", "accidental", "time-modification", "stem", "notehead", "notehead-text", "staff", "beam", "notations", "lyric", "play", "listen"];
+  const NE_ACC = { 1: "sharp", "-1": "flat", 0: "natural", 2: "double-sharp", "-2": "flat-flat" };
+  class NeErr extends Error {}
+  const neTypeOf = (q) => NE_TYPES.find((t) => Math.abs(t[0] - q) < NE_EPS);
+  function nePieces(q) {
+    const out = []; let rem = q, g = 0;
+    while (rem > NE_EPS && g++ < 64) { const t = NE_TYPES.find((x) => x[0] <= rem + NE_EPS); if (!t) break; out.push(t[0]); rem -= t[0]; }
+    return out;
+  }
+
+  // ---------- DOM 小工具 ----------
+  const neKids = (el, tag) => [...el.children].filter((c) => c.tagName === tag);
+  const neKid = (el, tag) => neKids(el, tag)[0] || null;
+  function neMk(doc, tag, text) { const e = doc.createElement(tag); if (text != null) e.textContent = String(text); return e; }
+  function nePut(el, child) {
+    const ord = NE_ORDER.indexOf(child.tagName);
+    const after = [...el.children].find((c) => NE_ORDER.indexOf(c.tagName) > ord);
+    el.insertBefore(child, after || null);
+    return child;
+  }
+  function neSetKid(el, tag, text) { let k = neKid(el, tag); if (!k) k = nePut(el, neMk(el.ownerDocument, tag)); k.textContent = String(text); return k; }
+  const neRm = (el, tag) => neKids(el, tag).forEach((k) => k.remove());
+  function neSerialize(doc) {
+    const s = new XMLSerializer().serializeToString(doc);
+    return s.startsWith("<?xml") ? s : '<?xml version="1.0" encoding="UTF-8"?>\n' + s;
+  }
+
+  // ---------- 小節、聲部 ----------
+  const nePart = () => parsed.doc.querySelector("part");
+  const neMeasEls = () => neKids(nePart(), "measure");
+  const neIsV1 = (el) => ((neKid(el, "voice") || {}).textContent || "1").trim() === "1";
+  const neV1 = (mel) => neKids(mel, "note").filter((el) => !neKid(el, "grace") && !neKid(el, "chord") && neIsV1(el));
+  function neChord(el) { const g = [el]; let s = el.nextElementSibling; while (s && s.tagName === "note" && neKid(s, "chord")) { g.push(s); s = s.nextElementSibling; } return g; }
+  function neCtx(mi) {
+    let div = 1, beats = 4, bt = 4;
+    const ms = neMeasEls();
+    for (let i = 0; i <= mi && i < ms.length; i++) ms[i].querySelectorAll("attributes").forEach((a) => {
+      const d = a.querySelector("divisions"); if (d) div = parseFloat(d.textContent);
+      const t = a.querySelector("time"); if (t && t.querySelector("beats")) { beats = parseInt(t.querySelector("beats").textContent) || 4; bt = parseInt(t.querySelector("beat-type").textContent) || 4; }
+    });
+    return { div, len: (beats * 4) / bt, mel: ms[mi] };
+  }
+  const neQ = (el, div) => parseFloat((neKid(el, "duration") || { textContent: "0" }).textContent) / div;
+  function neSetQ(el, q, div) {
+    const t = neTypeOf(q);
+    if (!t) throw new NeErr("不是可記譜的音值");
+    neSetKid(el, "duration", Math.round(q * div));
+    neSetKid(el, "type", t[1]);
+    neRm(el, "dot");
+    for (let k = 0; k < t[2]; k++) nePut(el, neMk(el.ownerDocument, "dot"));
+    const rest = neKid(el, "rest"); if (rest) rest.removeAttribute("measure");
+  }
+  // divisions 太小（例如 1）時沒辦法表示八分、十六分：整份等比放大成 8 的倍數
+  function neEnsureDivs() {
+    const doc = parsed.doc;
+    const ds = [...doc.querySelectorAll("attributes > divisions")];
+    const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+    let f = 1;
+    ds.forEach((d) => { const v = Math.max(1, Math.round(parseFloat(d.textContent))); const need = 8 / gcd(v, 8); f = (f * need) / gcd(f, need); });
+    if (f === 1) return;
+    ds.forEach((d) => (d.textContent = Math.round(parseFloat(d.textContent)) * f));
+    doc.querySelectorAll("note > duration, backup > duration, forward > duration, direction > offset, harmony > offset").forEach((d) => (d.textContent = Math.round(parseFloat(d.textContent) * f)));
+  }
+
+  // ---------- 音高 ----------
+  function neReadPitch(el) {
+    const p = neKid(el, "pitch");
+    if (!p) return null;
+    const al = neKid(p, "alter");
+    return { step: neKid(p, "step").textContent.trim(), alter: al ? Math.round(parseFloat(al.textContent)) : 0, octave: parseInt(neKid(p, "octave").textContent) };
+  }
+  function neWritePitch(el, pt) {
+    const doc = el.ownerDocument;
+    const rest = neKid(el, "rest");
+    if (rest) rest.remove();
+    let p = neKid(el, "pitch");
+    if (!p) p = nePut(el, neMk(doc, "pitch"));
+    p.textContent = "";
+    p.appendChild(neMk(doc, "step", pt.step));
+    if (pt.alter) p.appendChild(neMk(doc, "alter", pt.alter));
+    p.appendChild(neMk(doc, "octave", pt.octave));
+  }
+  function neKeyAlter(fifths, step) {
+    if (fifths > 0 && "FCGDAEB".slice(0, fifths).includes(step)) return 1;
+    if (fifths < 0 && "BEADGCF".slice(0, -fifths).includes(step)) return -1;
+    return 0;
+  }
+  // 依調號與小節內前面出現過的臨時記號，重寫這個小節的 <accidental>
+  function neFixAcc(mel, fifths) {
+    const seen = {};
+    neKids(mel, "note").forEach((el) => {
+      if (!neIsV1(el) || neKid(el, "grace")) return;
+      const p = neReadPitch(el);
+      if (!p) return;
+      const id = p.step + p.octave;
+      const exp = id in seen ? seen[id] : neKeyAlter(fifths, p.step);
+      neRm(el, "accidental");
+      if (p.alter !== exp) nePut(el, neMk(el.ownerDocument, "accidental", NE_ACC[p.alter] || "natural"));
+      seen[id] = p.alter;
+    });
+  }
+  // 和弦：只改最高音
+  function nePitchEl(el) {
+    let best = el, bv = -1e9;
+    neChord(el).forEach((e) => { const p = neReadPitch(e); if (p && midiOf(p) > bv) { bv = midiOf(p); best = e; } });
+    return best;
+  }
+
+  // ---------- 連結線 ----------
+  const neTieSel = (type) => `:scope > tie[type="${type}"], :scope > notations > tied[type="${type}"]`;
+  const neHasTie = (el, type) => !!el.querySelector(neTieSel(type));
+  function neSetTie(el, type, on) {
+    el.querySelectorAll(neTieSel(type)).forEach((x) => x.remove());
+    const nt = neKid(el, "notations");
+    if (on) {
+      const doc = el.ownerDocument;
+      const t = neMk(doc, "tie"); t.setAttribute("type", type); nePut(el, t);
+      const n2 = nt || nePut(el, neMk(doc, "notations"));
+      const td = neMk(doc, "tied"); td.setAttribute("type", type); n2.appendChild(td);
+    } else if (nt && !nt.children.length) nt.remove();
+  }
+  // 全曲第一聲部依序排好（跨小節），用來找「下一個音」
+  function neAllV1() { const out = []; neMeasEls().forEach((m) => out.push(...neV1(m))); return out; }
+  // 移除不成立的連結線（前後音高不同、接到休止符…）
+  function neFixTies() {
+    const all = neAllV1();
+    all.forEach((el, k) => {
+      const p = neReadPitch(el), nx = all[k + 1], np = nx && neReadPitch(nx);
+      if (neHasTie(el, "start") && (!p || !np || midiOf(p) !== midiOf(np))) neSetTie(el, "start", false);
+    });
+    all.forEach((el, k) => {
+      if (neHasTie(el, "stop") && !(k > 0 && neHasTie(all[k - 1], "start"))) neSetTie(el, "stop", false);
+    });
+  }
+  function neClearBeams(mel) { mel.querySelectorAll("note > beam, note > stem").forEach((x) => x.remove()); }
+
+  // ---------- 選取 ----------
+  const neNote = () => (neSel && parsed && parsed.measures[neSel.m] ? parsed.measures[neSel.m].notes[neSel.i] : null);
+  function neFlat() { const out = []; parsed.measures.forEach((m, mi) => m.notes.forEach((n, i) => out.push({ m: mi, i }))); return out; }
+  function neSelect(m, i, scroll) {
+    if (!parsed || !parsed.measures[m] || !parsed.measures[m].notes[i]) return;
+    neSel = { m, i };
+    neMark(scroll);
+    neInspect();
+    neMsg("");
+  }
+  function neMove(d) {
+    if (!parsed) return;
+    const f = neFlat();
+    if (!f.length) return;
+    let k = neSel ? f.findIndex((x) => x.m === neSel.m && x.i === neSel.i) : -1;
+    k = k < 0 ? (d > 0 ? 0 : f.length - 1) : Math.max(0, Math.min(f.length - 1, k + d));
+    neSelect(f[k].m, f[k].i, true);
+  }
+  function neMark(scroll) {
+    document.querySelectorAll("#sheet rect.nh.nsel").forEach((r) => r.classList.remove("nsel"));
+    const n = neOn && neNote();
+    if (!n || !n.hl) return;
+    n.hl.classList.add("nsel");
+    if (scroll) {
+      const r = n.hl.getBoundingClientRect(), box = $("main").getBoundingClientRect();
+      const bottom = Math.min(box.bottom, window.innerHeight - (document.body.classList.contains("ne-docked") ? 150 : 0));
+      if (r.top < box.top + 10 || r.bottom > bottom - 10) n.hl.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }
+  function neAfterRender() {
+    if (!neOn) return;
+    if (neSel && !neNote()) {
+      const f = parsed ? neFlat() : [];
+      neSel = f.length ? f.filter((x) => x.m <= neSel.m).pop() || f[0] : null;
+    }
+    neMark(false);
+    neInspect();
+  }
+
+  // ---------- 檢視器 ----------
+  const nePitchName = (p) => p.step + (p.alter > 0 ? "♯".repeat(p.alter) : p.alter < 0 ? "♭".repeat(-p.alter) : "") + p.octave;
+  function neMsg(t, ok) { const e = $("neMsg"); e.textContent = t || ""; e.classList.toggle("ok", !!ok); }
+  function neInspect() {
+    const n = neOn && neNote();
+    $("neNone").hidden = !!n;
+    $("neInsp").hidden = !n;
+    $("neUndo").disabled = !neUndo.length;
+    $("neRedo").disabled = !neRedo.length;
+    neSaveUi();
+    if (!n) return;
+    const m = parsed.measures[neSel.m];
+    $("nePos").textContent = `第 ${neSel.m + 1} 小節・第 ${neSel.i + 1} 個音`;
+    const t = neTypeOf(n.dur);
+    const durZh = t ? (t[2] ? "附點" : "") + NE_DUR_ZH[t[1]] : `${Math.round(n.dur * 1000) / 1000} 拍`;
+    const lab = n.lab ? n.lab.acc + n.lab.text : "";
+    const cur = $("neCur");
+    cur.innerHTML = "目前：<b></b> <span></span>";
+    cur.querySelector("b").textContent = n.rest ? "0" : lab;
+    cur.querySelector("span").textContent = (n.rest ? "休止符" : "（" + nePitchName(n.pitch) + "）") + " " + durZh;
+    const mel = n.el.parentNode;
+    const tuplet = !!mel.querySelector("time-modification");
+    const chord = neChord(n.el).length > 1;
+    const total = m.notes.reduce((s, x) => s + x.dur, 0);
+    const len = neCtx(neSel.m).len;
+    const cap = Math.max(len, total);
+    const noDur = tuplet || chord;
+    document.querySelectorAll("#neDurs [data-q]").forEach((b) => {
+      const q = parseFloat(b.dataset.q);
+      b.classList.toggle("on", !!t && Math.abs(t[0] / (t[2] ? 1.5 : 1) - q) < NE_EPS);
+      b.disabled = noDur || n.start + q > cap + NE_EPS;
+      b.title = b.disabled && !noDur ? "超過小節長度" : "";
+    });
+    const dotQ = t ? (t[2] ? t[0] / 1.5 : t[0] * 1.5) : 0;
+    $("neDot").classList.toggle("on", !!(t && t[2]));
+    $("neDot").disabled = noDur || !t || !neTypeOf(dotQ) || n.start + dotQ > cap + NE_EPS;
+    $("neTie").classList.toggle("on", !!n.tieStart);
+    $("neTie").disabled = n.rest;
+    document.querySelectorAll('[data-ne-act="split"], [data-ne-act="merge"]').forEach((b) => (b.disabled = noDur));
+    document.querySelector('[data-ne-act="split"]').disabled = noDur || !neTypeOf(n.dur / 2);
+    document.querySelector('[data-ne-act="merge"]').disabled = noDur || neSel.i >= m.notes.length - 1;
+    ["octDown", "octUp", "sharp", "flat", "natural"].forEach((a) => (document.querySelector(`[data-ne-act="${a}"]`).disabled = n.rest));
+    document.querySelector('[data-ne-act="rest"]').disabled = n.rest;
+    // 歌詞
+    const vs = $("neVerse");
+    const nV = Math.max(1, ...parsed.measures.flatMap((mm) => mm.notes.map((x) => (x.fileLy || []).length)));
+    const keepV = parseInt(vs.value) || 1;
+    vs.innerHTML = "";
+    for (let v = 1; v <= nV + 1; v++) { const o = document.createElement("option"); o.value = v; o.textContent = v <= nV ? `第 ${v} 段` : "＋新段"; vs.appendChild(o); }
+    vs.value = Math.min(keepV, nV + 1);
+    neFillLyric();
+    let hint = "";
+    if (chord) hint = "這是和弦，目前只顯示和修改最高音（音值不能改）。";
+    else if (tuplet) hint = "這小節有連音，只能改音高。";
+    if (hint && !$("neMsg").textContent) neMsg(hint);
+  }
+  function neFillLyric() {
+    const n = neNote();
+    if (!n) return;
+    const v = parseInt($("neVerse").value) || 1;
+    const l = n.rest ? null : (n.fileLy || [])[v - 1];
+    $("neLyric").value = l ? l.text : "";
+    $("neLyric").disabled = n.rest;
+  }
+
+  // ---------- 修改（每次都可以復原） ----------
+  function neApply(txt) {
+    origText = txt;
+    parsed = parseScore(txt);
+    origInfo = parsed.info;
+    showMeta();
+    render();
+  }
+  function neEdit(fn) {
+    const n = neNote();
+    if (!n || !parsed) return;
+    const before = origText;
+    let res;
+    try {
+      res = fn(n);
+    } catch (e) {
+      try { neApply(before); } catch (e2) {}
+      neMsg(e instanceof NeErr ? e.message : "修改失敗：" + e.message);
+      return;
+    }
+    if (res === false) return;
+    neUndo.push(before); if (neUndo.length > 100) neUndo.shift();
+    neRedo = [];
+    neApply(neSerialize(parsed.doc));
+    neSetDirty(true);
+    neMsg((res && res.msg) || "");
+    const nn = neNote();
+    if (nn && !nn.rest && res && res.sound !== false) neBeep(midiOf(nn.pitch));
+  }
+  function neUndoRedo(back) {
+    const from = back ? neUndo : neRedo, to = back ? neRedo : neUndo;
+    if (!from.length) return;
+    to.push(origText);
+    neApply(from.pop());
+    neSetDirty(true);
+    neMsg(back ? "已復原" : "已重做", true);
+  }
+  const neMeasFifths = () => parsed.measures[neSel.m].fifths;
+  function nePrevPitch() {
+    const f = neFlat();
+    let k = f.findIndex((x) => x.m === neSel.m && x.i === neSel.i);
+    for (k--; k >= 0; k--) { const x = parsed.measures[f[k].m].notes[f[k].i]; if (!x.rest) return x.pitch; }
+    return { step: "G", alter: 0, octave: 4 };
+  }
+  // 設成某個音（保留在最接近參考音的八度）
+  function neSetPitch(n, mk) {
+    const el = nePitchEl(n.el);
+    const ref = neReadPitch(el) || nePrevPitch();
+    const pt = mk(ref);
+    if (pt.octave < 0 || pt.octave > 9) throw new NeErr("音太高或太低了");
+    const wasRest = !!neKid(el, "rest");
+    neWritePitch(el, pt);
+    if (wasRest && !neKid(el, "type")) { const { div } = neCtx(neSel.m); const q = neQ(el, div); if (neTypeOf(q)) neSetQ(el, q, div); }
+    neFixAcc(el.parentNode, neMeasFifths());
+    neFixTies();
+    return {};
+  }
+  function neNearest(step, alter, ref) {
+    const rm = midiOf(ref);
+    let best = null, bd = 1e9;
+    for (let o = ref.octave - 1; o <= ref.octave + 1; o++) {
+      const p = { step, alter, octave: o }, d = Math.abs(midiOf(p) - rm);
+      if (d < bd - 1e-9) { bd = d; best = p; }
+    }
+    return best;
+  }
+  function neDigit(d) {
+    neEdit((n) => neSetPitch(n, (ref) => {
+      const fifths = neMeasFifths();
+      let step, alter;
+      if ($("mode").value === "fixed") { step = STEPS[d - 1]; alter = 0; }
+      else {
+        const [ts] = tonicFor(fifths, parsed.info.minor, $("minorMode").value);
+        step = STEPS[(STEP_IDX[ts] + d - 1) % 7];
+        alter = neKeyAlter(fifths, step);
+      }
+      return neNearest(step, alter, ref);
+    }));
+  }
+  function neStep(dir) {
+    neEdit((n) => {
+      if (n.rest) throw new NeErr("休止符請先按 1–7 變回音符");
+      return neSetPitch(n, (p) => {
+        const abs = p.octave * 7 + STEP_IDX[p.step] + dir;
+        const step = STEPS[((abs % 7) + 7) % 7];
+        return { step, alter: neKeyAlter(neMeasFifths(), step), octave: Math.floor(abs / 7) };
+      });
+    });
+  }
+  function neOct(dir) {
+    neEdit((n) => { if (n.rest) throw new NeErr("休止符沒有音高"); return neSetPitch(n, (p) => ({ ...p, octave: p.octave + dir })); });
+  }
+  function neAlter(delta) {
+    neEdit((n) => {
+      if (n.rest) throw new NeErr("休止符沒有音高");
+      return neSetPitch(n, (p) => {
+        const a = delta === null ? 0 : Math.max(-2, Math.min(2, p.alter + delta));
+        if (a === p.alter) throw new NeErr(delta === null ? "已經是還原（♮）了" : "不能再升／降了");
+        return { ...p, alter: a };
+      });
+    });
+  }
+  function neDurOk(n) {
+    if (neChord(n.el).length > 1) throw new NeErr("和弦目前只能改音高");
+    if (n.el.parentNode.querySelector("time-modification")) throw new NeErr("連音只能改音高");
+  }
+  function neMakeRest(ref, q, div) {
+    const doc = ref.ownerDocument;
+    const r = neMk(doc, "note");
+    r.appendChild(neMk(doc, "rest"));
+    r.appendChild(neMk(doc, "duration", Math.round(q * div)));
+    const v = neKid(ref, "voice"); if (v) r.appendChild(neMk(doc, "voice", v.textContent));
+    const t = neTypeOf(q); r.appendChild(neMk(doc, "type", t[1]));
+    for (let k = 0; k < t[2]; k++) r.appendChild(neMk(doc, "dot"));
+    const st = neKid(ref, "staff"); if (st) r.appendChild(neMk(doc, "staff", st.textContent));
+    return r;
+  }
+  function neAfter(ref, el) { const g = neChord(ref); const last = g[g.length - 1]; last.parentNode.insertBefore(el, last.nextSibling); return el; }
+  function neRests(ref, q, div) { let at = ref; nePieces(q).forEach((p) => { at = neAfter(at, neMakeRest(ref, p, div)); }); }
+  // 把 el 換成幾個加起來是 q 的音（音符用連結線串起來，休止符就並排）
+  function neFill(el, q, div) {
+    const ps = nePieces(q);
+    const isRest = !!neKid(el, "rest");
+    const hadStart = neHasTie(el, "start");
+    neSetQ(el, ps[0], div);
+    let at = el;
+    for (let k = 1; k < ps.length; k++) {
+      const c = el.cloneNode(true);
+      neRm(c, "lyric");
+      c.querySelectorAll(":scope > notations > slur").forEach((x) => x.remove());
+      neSetQ(c, ps[k], div);
+      if (!isRest) { neSetTie(c, "stop", true); neSetTie(c, "start", k < ps.length - 1 || hadStart); }
+      at.parentNode.insertBefore(c, at.nextSibling);
+      at = c;
+    }
+    if (!isRest && ps.length > 1) neSetTie(el, "start", true);
+  }
+  function neSetDur(newQ) {
+    neEdit((n) => {
+      neDurOk(n);
+      if (!neTypeOf(newQ)) throw new NeErr("不是可記譜的音值");
+      neEnsureDivs();
+      const { div, len, mel } = neCtx(neSel.m);
+      const list = neV1(mel), k = list.indexOf(n.el);
+      if (k < 0) throw new NeErr("找不到這個音");
+      const qs = list.map((e) => neQ(e, div));
+      const start = qs.slice(0, k).reduce((a, b) => a + b, 0);
+      const cap = Math.max(len, qs.reduce((a, b) => a + b, 0));
+      const cur = qs[k];
+      if (Math.abs(newQ - cur) < NE_EPS) return false;
+      if (start + newQ > cap + NE_EPS) throw new NeErr("超過小節長度");
+      neSetQ(n.el, newQ, div);
+      if (newQ < cur) neRests(n.el, cur - newQ, div);
+      else {
+        let need = newQ - cur;
+        for (let j = k + 1; j < list.length && need > NE_EPS; j++) {
+          const e = list[j], q = qs[j];
+          if (q <= need + NE_EPS) { neChord(e).forEach((x) => x.remove()); need -= q; }
+          else {
+            const rest = q - need;
+            if (neChord(e).length > 1) { if (neTypeOf(rest)) neChord(e).forEach((x) => neSetQ(x, rest, div)); else { const prev = e.previousElementSibling; neChord(e).forEach((x) => x.remove()); neRests(prev, rest, div); } }
+            else neFill(e, rest, div);
+            need = 0;
+          }
+        }
+      }
+      neClearBeams(mel);
+      neFixTies();
+      return {};
+    });
+  }
+  function neDurBy(f) { const n = neNote(); if (n) neSetDur(n.dur * f); }
+  function neDot() {
+    const n = neNote(); if (!n) return;
+    const t = neTypeOf(n.dur);
+    if (!t) { neMsg("這個音不能加附點"); return; }
+    neSetDur(t[2] ? n.dur / 1.5 : n.dur * 1.5);
+  }
+  function neRest() {
+    neEdit((n) => {
+      if (n.rest) throw new NeErr("已經是休止符了");
+      const el = n.el;
+      neChord(el).slice(1).forEach((x) => x.remove());
+      ["pitch", "unpitched", "accidental", "tie", "stem", "beam", "notehead", "lyric"].forEach((t) => neRm(el, t));
+      const nt = neKid(el, "notations");
+      if (nt) { nt.querySelectorAll("tied").forEach((x) => x.remove()); if (!nt.children.length) nt.remove(); }
+      nePut(el, neMk(el.ownerDocument, "rest"));
+      neFixTies();
+      return { sound: false };
+    });
+  }
+  function neTie() {
+    neEdit((n) => {
+      if (n.rest) throw new NeErr("休止符不能加連結線");
+      const all = neAllV1(), k = all.indexOf(n.el), nx = all[k + 1];
+      const p = neReadPitch(n.el), np = nx && neReadPitch(nx);
+      const on = !neHasTie(n.el, "start");
+      if (on && (!nx || !np)) throw new NeErr("後面沒有音可以連");
+      if (on && midiOf(p) !== midiOf(np)) throw new NeErr("下一個音的音高不同，連結線只能連同一個音高（不同音高要用圓滑線）");
+      neSetTie(n.el, "start", on);
+      if (nx) neSetTie(nx, "stop", on);
+      return { sound: false, msg: on ? "已加上連結線" : "已取消連結線" };
+    });
+  }
+  function neSplit() {
+    neEdit((n) => {
+      neDurOk(n);
+      neEnsureDivs();
+      const { div, mel } = neCtx(neSel.m);
+      const half = neQ(n.el, div) / 2;
+      if (!neTypeOf(half)) throw new NeErr("這個音值不能平分成兩個");
+      const hadStart = neHasTie(n.el, "start");
+      neSetQ(n.el, half, div);
+      const c = n.el.cloneNode(true);
+      neRm(c, "lyric");
+      c.querySelectorAll(":scope > notations > slur").forEach((x) => x.remove());
+      if (!neKid(c, "rest")) { neSetTie(c, "stop", false); neSetTie(c, "start", hadStart); neSetTie(n.el, "start", false); }
+      neAfter(n.el, c);
+      neClearBeams(mel);
+      neFixTies();
+      return { msg: "已拆成兩個音" };
+    });
+  }
+  function neMerge() {
+    neEdit((n) => {
+      neDurOk(n);
+      neEnsureDivs();
+      const { div, mel } = neCtx(neSel.m);
+      const list = neV1(mel), k = list.indexOf(n.el), nx = list[k + 1];
+      if (!nx) throw new NeErr("後面沒有同一小節的音可以合併");
+      if (neChord(nx).length > 1) throw new NeErr("下一個是和弦，不能合併");
+      const total = neQ(n.el, div) + neQ(nx, div);
+      const nxStart = neHasTie(nx, "start");
+      nx.remove();
+      if (neTypeOf(total)) { neSetQ(n.el, total, div); if (!neKid(n.el, "rest")) neSetTie(n.el, "start", nxStart); }
+      else { neSetTie(n.el, "start", false); neFill(n.el, total, div); if (nxStart && !neKid(n.el, "rest")) { const l = neV1(mel); neSetTie(l[l.indexOf(n.el) + nePieces(total).length - 1], "start", true); } }
+      neClearBeams(mel);
+      neFixTies();
+      return { msg: neTypeOf(total) ? "已合併" : "合起來不是單一音值，改成兩個音加連結線" };
+    });
+  }
+  function neLyric() {
+    const v = parseInt($("neVerse").value) || 1, text = $("neLyric").value.trim();
+    neEdit((n) => {
+      if (n.rest) throw new NeErr("休止符沒有歌詞");
+      const el = n.el, doc = el.ownerDocument;
+      const lys = neKids(el, "lyric").filter((l) => l.getAttribute("number") !== "jp");
+      let ly = lys.find((l) => parseInt(l.getAttribute("number")) === v) || (lys.every((l) => !l.getAttribute("number")) ? lys[v - 1] : null);
+      const old = ly ? [...ly.querySelectorAll("text")].map((t) => t.textContent).join("").trim() : "";
+      if (old === text) return false;
+      if (!text) { if (ly) ly.remove(); return { sound: false, msg: "已刪除這個音的歌詞" }; }
+      if (!ly) {
+        ly = neMk(doc, "lyric"); ly.setAttribute("number", v);
+        ly.appendChild(neMk(doc, "syllabic", "single"));
+        ly.appendChild(neMk(doc, "text", text));
+        const after = lys.find((l) => (parseInt(l.getAttribute("number")) || 0) > v);
+        if (after) el.insertBefore(ly, after); else nePut(el, ly);
+      } else {
+        [...ly.children].filter((c) => c.tagName === "text" || c.tagName === "elision" || (c.tagName === "syllabic" && c !== neKid(ly, "syllabic"))).forEach((c) => c.remove());
+        if (!neKid(ly, "syllabic")) ly.insertBefore(neMk(doc, "syllabic", "single"), ly.firstChild);
+        neKid(ly, "syllabic").after(neMk(doc, "text", text));
+      }
+      return { sound: false, msg: $("lyricText").value.trim() ? "已改檔案裡的歌詞；目前畫面用的是「📝 標題與歌詞」貼上的歌詞，清空那裡才看得到。" : "已更新歌詞" };
+    });
+  }
+  function neBeep(midi) {
+    if (!$("neSound").checked) return;
+    try {
+      if (!neActx) neActx = new (window.AudioContext || window.webkitAudioContext)();
+      const c = neActx, t = c.currentTime + 0.01;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = "triangle"; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.3, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.32);
+    } catch (e) {}
+  }
+
+  // ---------- 編輯模式開關 ----------
+  function neSetTab(t) {
+    neTab = t;
+    document.querySelectorAll("#neTabs [data-ne-tab]").forEach((b) => b.classList.toggle("on", b.dataset.neTab === t));
+    $("nePick").hidden = t !== "pick";
+    $("neText").hidden = t !== "text";
+    neSync();
+  }
+  var neReady = false;
+  function neSync() {
+    if (!neReady) return;
+    const want = sideCur === "ed" && neTab === "pick";
+    if (want && !neOn) neSetOn(true);
+    else if (!want && neOn && !(isNarrow() && sideCur === "")) neSetOn(false);
+    neDock();
+  }
+  function neSetOn(on) {
+    neOn = on;
+    $("sheet").classList.toggle("editing", on);
+    if (!on) { neSel = null; neMark(false); }
+    else { neMark(false); neAskTranspose(); }
+    neInspect();
+    neDock();
+  }
+  // 手機：編輯時把檢視器移到畫面底部（側欄關起來也能改）
+  function neDock() {
+    const dock = $("neDock"), insp = $("neInspWrap");
+    const want = neOn && isNarrow();
+    if (want && insp.parentNode !== dock) { dock.appendChild(insp); }
+    else if (!want && insp.parentNode === dock) { $("nePick").insertBefore(insp, $("nePick").firstChild); }
+    dock.hidden = !want;
+    document.body.classList.toggle("ne-docked", want);
+  }
+  let neAsking = false;
+  async function neAskTranspose() {
+    if (!parsed || !neOn || neAsking || !origText) return;
+    const tp = tpVal();
+    if (!tp) return;
+    neAsking = true;
+    const r = await uiDialog({ title: "目前有移調", msg: `目前移調 ${tp > 0 ? "+" : ""}${tp}。要把移調套用到樂譜再編輯，還是回到原調編輯？`, buttons: [{ v: "apply", label: "套用移調" }, { v: "orig", label: "回原調", alt: true }], noCancel: true });
+    neAsking = false;
+    if (r && r.v === "apply") {
+      neUndo.push(origText); neRedo = [];
+      const t = transposeXml(origText, tp);
+      $("tpSemi").value = 0; $("tpPreset").value = "";
+      neApply(t);
+      neSetDirty(true);
+      neMsg("已把移調套用到樂譜", true);
+    } else {
+      tpSet(0);
+    }
+  }
+  function neAfterTranspose() { if (neOn && tpVal()) neAskTranspose(); }
+
+  // ---------- 載入、來源、未存檔 ----------
+  function neOnLoad(fromSample) {
+    neUndo = []; neRedo = []; neSel = null;
+    neSetDirty(false);
+    scoreSource = { type: fromSample ? "sample" : "local" };
+    if (neOn) setTimeout(neAskTranspose, 0);
+  }
+  function setScoreSource(s) { scoreSource = s; neSaveUi(); }
+  function scoreSourceRemap(from, to) { if (scoreSource.type === "library" && scoreSource.file === from) { scoreSource = { ...scoreSource, file: to }; neSaveUi(); } }
+  function neSetDirty(d) {
+    neDirty = d;
+    $("neDirtyTag").hidden = !d;
+    if (parsed) showMeta();
+    clearTimeout(neDraftTimer);
+    if (d) neDraftTimer = setTimeout(() => store.set("noteEditDraft", JSON.stringify({ text: origText, source: scoreSource, title: fileBase(), savedAt: new Date().toISOString() })), 1000);
+  }
+  function neSaved(msg) {
+    neSetDirty(false);
+    clearTimeout(neDraftTimer);
+    store.set("noteEditDraft", "");
+    neMsg(msg || "已存檔", true);
+    $("neSrcMsg") && ($("neSrcMsg").textContent = msg || "");
+  }
+  // 開別的曲子前：有未存檔的修改就先問
+  async function neGuard() {
+    if (!neDirty) return true;
+    const r = await uiDialog({ title: "還沒存檔", msg: "目前的修改還沒存檔。要先存檔嗎？", buttons: [{ v: "save", label: "存檔" }, { v: "drop", label: "不存", alt: true }] });
+    if (!r) return false;
+    if (r.v === "save") return await neSave();
+    neSetDirty(false); store.set("noteEditDraft", "");
+    return true;
+  }
+  window.addEventListener("beforeunload", (e) => { if (neDirty) { e.preventDefault(); e.returnValue = ""; } });
+
+  // ---------- 存檔 ----------
+  const neIsLibXml = () => scoreSource.type === "library" && /\.(musicxml|xml)$/i.test(scoreSource.file);
+  function neSaveUi() {
+    const li = !!(libBridge && libBridge.loggedIn());
+    $("neSaveBack").hidden = !(li && neIsLibXml());
+    $("neSaveAs").hidden = !li && !(libBridge && store.get("libKey"));
+    const s = scoreSource;
+    $("neSrc").textContent = "來源：" + (s.type === "library" ? "樂譜庫「" + s.file + "」" + (neIsLibXml() ? "" : "（不是 MusicXML，存檔會另存成 .musicxml）") : s.type === "local" ? (s.name ? "本機檔案「" + s.name + "」" : "本機檔案") + "（不會改到你電腦裡的檔，請下載或另存到樂譜庫）" : s.type === "sample" ? "範例" : s.type === "generated" ? "唱歌輸入／線上編寫／MIDI 轉換" : "");
+  }
+  function neXml() {
+    const d = new DOMParser().parseFromString(origText, "application/xml");
+    if (d.querySelector("parsererror")) throw new Error("修改後的 MusicXML 格式有問題，沒有存檔");
+    parseScore(origText);
+    return origText;
+  }
+  function neB64(str) {
+    const b = new TextEncoder().encode(str);
+    let s = "";
+    for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  async function neSave() {
+    if (libBridge && store.get("libKey") && (await libBridge.ensure())) return neIsLibXml() ? neSaveBack(false) : neSaveAs();
+    return neDownload();
+  }
+  function neDownload() {
+    try { downloadBlob(fileBase() + ".musicxml", neXml(), "application/vnd.recordare.musicxml+xml"); }
+    catch (e) { neMsg(e.message); return false; }
+    neSaved("已下載 MusicXML");
+    return true;
+  }
+  async function neSaveBack(force) {
+    let xml;
+    try { xml = neXml(); } catch (e) { neMsg(e.message); return false; }
+    try {
+      neMsg("存檔中…", true);
+      const d = await libBridge.call("save", { json: { file: scoreSource.file, data: neB64(xml), baseUpdatedAt: force ? null : scoreSource.uploadedAt || null } });
+      setScoreSource({ type: "library", file: d.item.file, uploadedAt: d.item.uploadedAt });
+      libBridge.setData(d); libBridge.opened(d.item.file);
+      neSaved("已存回樂譜庫（舊版已自動備份，可在樂譜庫 ⋯ →「版本紀錄」還原）");
+      return true;
+    } catch (e) {
+      if (e.status === 409) {
+        const r = await uiDialog({ title: "這首在別的地方被改過", msg: "樂譜庫裡的這首，在你開啟之後被別的裝置或視窗改過了。", buttons: [{ v: "over", label: "還是覆蓋", danger: true }, { v: "as", label: "另存新檔", alt: true }] });
+        if (!r) return false;
+        return r.v === "over" ? neSaveBack(true) : neSaveAs();
+      }
+      if (e.status === 404) { neMsg(e.message); return neSaveAs(); }
+      neMsg("存檔失敗：" + e.message);
+      return false;
+    }
+  }
+  async function neSaveAs() {
+    let xml;
+    try { xml = neXml(); } catch (e) { neMsg(e.message); return false; }
+    if (!libBridge || !(await libBridge.ensure())) { neMsg("請先登入樂譜庫（📚）"); return false; }
+    const srcFolder = scoreSource.type === "library" && scoreSource.file.includes("/") ? scoreSource.file.slice(0, scoreSource.file.lastIndexOf("/")) : "";
+    const r = await uiDialog({ title: "另存到樂譜庫", msg: "曲名（檔名）與資料夾：", input: fileBase(), folders: libBridge.folders(), folder: srcFolder, buttons: [{ v: "ok", label: "存檔" }] });
+    if (!r || !r.text) return false;
+    const name = r.text.replace(/\.(musicxml|xml|mxl|midi?)$/i, "").replace(/[\\/:*?"<>|]/g, "_") + ".musicxml";
+    const folder = (r.folder || "").replace(/^\/+|\/+$/g, "");
+    let path = (folder ? folder + "/" : "") + name;
+    try {
+      neMsg("存檔中…", true);
+      if (libBridge.findItem(path)) {
+        const c = await uiDialog({ title: "已經有同名的樂譜", msg: `「${folder || "樂譜庫"}」裡已經有「${name}」。`, buttons: [{ v: "over", label: "覆蓋（舊版會備份）", danger: true }, { v: "both", label: "改名存（加 (2)）", alt: true }] });
+        if (!c) { neMsg(""); return false; }
+        if (c.v === "over") {
+          const d = await libBridge.call("save", { json: { file: path, data: neB64(xml) } });
+          setScoreSource({ type: "library", file: d.item.file, uploadedAt: d.item.uploadedAt });
+          libBridge.setData(d); libBridge.opened(path);
+          neSaved("已存到樂譜庫「" + path + "」");
+          return true;
+        }
+        let k = 2, nm = name;
+        while (libBridge.findItem((folder ? folder + "/" : "") + nm)) nm = name.replace(/\.musicxml$/, ` (${k++}).musicxml`);
+        path = (folder ? folder + "/" : "") + nm;
+      }
+      const d = await libBridge.call("upload", { json: { name: path.split("/").pop(), folder, data: neB64(xml) } });
+      libBridge.setData(d);
+      const it = libBridge.findItem(path) || { file: path, uploadedAt: null };
+      setScoreSource({ type: "library", file: it.file, uploadedAt: it.uploadedAt });
+      libBridge.opened(it.file);
+      neSaved("已存到樂譜庫「" + it.file + "」");
+      return true;
+    } catch (e) { neMsg("存檔失敗：" + e.message); return false; }
+  }
+
+  // ---------- 自動草稿：上次沒存的修改 ----------
+  function neCheckDraft() {
+    let d = null;
+    try { d = JSON.parse(store.get("noteEditDraft") || "null"); } catch (e) {}
+    if (!d || !d.text) return;
+    const t = new Date(d.savedAt);
+    const when = isNaN(t) ? "" : `${t.getMonth() + 1}/${t.getDate()} ${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
+    uiDialog({ title: "有上次沒存的修改", msg: `有上次沒存的修改（${when}《${d.title || "未命名"}》），要還原嗎？`, buttons: [{ v: "load", label: "還原" }, { v: "drop", label: "丟掉", alt: true }], noCancel: true }).then(async (r) => {
+      if (!r || r.v !== "load") { store.set("noteEditDraft", ""); return; }
+      await loadText(d.text, false);
+      setScoreSource(d.source || { type: "local" });
+      neUndo = [];
+      neSetDirty(true);
+      openPanel("ed"); neSetTab("pick");
+      neMsg("已還原上次的修改，記得存檔", true);
+    });
+  }
+
+  // ---------- 事件 ----------
+  (function initNoteEdit() {
+    document.querySelectorAll("#neTabs [data-ne-tab]").forEach((b) => b.addEventListener("click", () => neSetTab(b.dataset.neTab)));
+    document.querySelectorAll('[data-go="ed"]').forEach((b) => b.addEventListener("click", () => neSetTab("text")));
+    $("sheet").addEventListener("click", (e) => {
+      if (!neOn) return;
+      const r = e.target.closest && e.target.closest("rect.nh");
+      if (!r) return;
+      neSelect(parseInt(r.dataset.m), parseInt(r.dataset.i), false);
+      const n = neNote(); if (n && !n.rest) neBeep(midiOf(n.pitch));
+    });
+    document.querySelectorAll("#neDigits [data-d]").forEach((b) => b.addEventListener("click", () => neDigit(parseInt(b.dataset.d))));
+    document.querySelectorAll("#neDurs [data-q]").forEach((b) => b.addEventListener("click", () => neSetDur(parseFloat(b.dataset.q))));
+    const acts = { octDown: () => neOct(-1), octUp: () => neOct(1), sharp: () => neAlter(1), flat: () => neAlter(-1), natural: () => neAlter(null), dot: neDot, rest: neRest, tie: neTie, split: neSplit, merge: neMerge };
+    document.querySelectorAll("[data-ne-act]").forEach((b) => b.addEventListener("click", () => acts[b.dataset.neAct]()));
+    $("nePrev").addEventListener("click", () => neMove(-1));
+    $("neNext").addEventListener("click", () => neMove(1));
+    $("neDone").addEventListener("click", () => { if (isNarrow()) neSetOn(false); else openPanel(""); });
+    $("neUndo").addEventListener("click", () => neUndoRedo(true));
+    $("neRedo").addEventListener("click", () => neUndoRedo(false));
+    $("neVerse").addEventListener("change", neFillLyric);
+    $("neLyric").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); neLyric(); } });
+    $("neLyric").addEventListener("change", neLyric);
+    $("neSaveBack").addEventListener("click", () => neSaveBack(false));
+    $("neSaveAs").addEventListener("click", () => neSaveAs());
+    $("neDl").addEventListener("click", neDownload);
+    document.addEventListener("keydown", (e) => {
+      if (!$("libDlg").hidden || !$("libFull").hidden) return;
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName) && document.activeElement.type !== "checkbox" && document.activeElement.type !== "radio" && document.activeElement.type !== "range";
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && (e.key === "s" || e.key === "S")) { if (parsed) { e.preventDefault(); neSave(); } return; }
+      if (typing) return;
+      if (e.key === " " && !mod) {
+        if (!parsed) return;
+        e.preventDefault();
+        if (playing) stopPlay();
+        else { const n = neOn && neNote(); if (n) { timeline(); startPlay(n.tq); } else startPlay(); }
+        return;
+      }
+      if (!neOn) return;
+      if (mod && (e.key === "z" || e.key === "Z")) { e.preventDefault(); neUndoRedo(!e.shiftKey); return; }
+      if (mod && (e.key === "y" || e.key === "Y")) { e.preventDefault(); neUndoRedo(false); return; }
+      if (mod || e.altKey) return;
+      const k = e.key;
+      let done = true;
+      if (k === "ArrowLeft") neMove(-1);
+      else if (k === "ArrowRight") neMove(1);
+      else if (k === "Escape") { neSel = null; neMark(false); neInspect(); }
+      else if (!neNote()) done = false;
+      else if (/^[1-7]$/.test(k)) neDigit(parseInt(k));
+      else if (k === "0" || k === "Delete" || k === "Backspace") neRest();
+      else if (k === "ArrowUp") e.shiftKey ? neOct(1) : neStep(1);
+      else if (k === "ArrowDown") e.shiftKey ? neOct(-1) : neStep(-1);
+      else if (k === "=" || k === "+") neAlter(1);
+      else if (k === "-" || k === "_") neAlter(-1);
+      else if (k === "[") neDurBy(0.5);
+      else if (k === "]") neDurBy(2);
+      else if (k === ".") neDot();
+      else if (k === "t" || k === "T") neTie();
+      else done = false;
+      if (done) e.preventDefault();
+    });
+    window.addEventListener("resize", () => neDock());
+    neReady = true;
+    neSetTab("pick");
+    setTimeout(neCheckDraft, 300);
+  })();
+
 
   // ---------- UI ----------
   function applyInfoToFields() {
@@ -3013,6 +3933,7 @@ input[type=file]{display:none}
     m.innerHTML = "<b></b>（<span></span>）";
     m.querySelector("b").textContent = ttl; m.querySelector("span").textContent = det;
     m.title = ttl + "（" + det + "）";
+    if (neDirty) m.insertAdjacentHTML("beforeend", '<span class="ne-dirty">● 未存檔</span>');
     $("tpShow").textContent = tp ? `${tp > 0 ? "升" : "降"} ${Math.abs(tp)} 個半音` : "原調";
   }
   async function loadText(text, fromSample) {
@@ -3023,6 +3944,7 @@ input[type=file]{display:none}
       $("err").textContent = "";
       $("title").dataset.touched = ""; $("composer").dataset.touched = "";
       applyInfoToFields();
+      neOnLoad(fromSample);
       showMeta();
       render();
     } catch (e) {
@@ -3034,6 +3956,7 @@ input[type=file]{display:none}
     stopPlay();
     try { parsed = parseScore(transposeXml(origText, tpVal())); showMeta(); render(); }
     catch (e) { $("err").textContent = "移調失敗：" + e.message; }
+    neAfterTranspose();
   }
   const tpSet = (v) => { $("tpSemi").value = Math.max(-24, Math.min(24, v)); $("tpPreset").value = ""; retranspose(); };
   document.querySelectorAll("[data-tp]").forEach((b) => b.addEventListener("click", () => tpSet(tpVal() + parseInt(b.dataset.tp))));
@@ -3043,10 +3966,11 @@ input[type=file]{display:none}
 
   $("file").addEventListener("change", async (ev) => {
     const f = ev.target.files[0];
-    if (!f) return;
-    try { await openAnyFile(f); } catch (e) { $("err").textContent = "讀取失敗：" + e.message; }
+    ev.target.value = "";
+    if (!f || !(await neGuard())) return;
+    try { await openAnyFile(f); setScoreSource({ type: "local", name: f.name }); } catch (e) { $("err").textContent = "讀取失敗：" + e.message; }
   });
-  $("sample").addEventListener("click", () => loadText(window.SAMPLE_XML, true));
+  $("sample").addEventListener("click", async () => { if (!(await neGuard())) return; await loadText(window.SAMPLE_XML, true); setScoreSource({ type: "sample" }); });
   ["kind", "mode", "minorMode", "perRow", "fontSize", "showLyrics", "showTies", "showSlurs", "lyricSize", "lyricText", "showStaff", "sideMargin", "barPad", "rowGap", "jpGap", "lyLine", "title", "composer", "singer", "subtitle"].forEach((id) => {
     $(id).addEventListener("input", (e) => { if (id === "title" || id === "composer") e.target.dataset.touched = "1"; render(); if (id === "title" && parsed) showMeta(); });
     $(id).addEventListener("change", render);
@@ -3057,7 +3981,7 @@ input[type=file]{display:none}
   $("dlMidi").addEventListener("click", () => { if (parsed) downloadBlob(fileBase() + ".mid", buildMidi(), "audio/midi"); });
   $("dlXmlPlain").addEventListener("click", () => {
     if (!parsed) return;
-    downloadBlob(fileBase() + ".musicxml", '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(parsed.doc.documentElement), "application/vnd.recordare.musicxml+xml");
+    downloadBlob(fileBase() + ".musicxml", neSerialize(parsed.doc), "application/vnd.recordare.musicxml+xml");
   });
   $("dlXml").addEventListener("click", () => { if (parsed) downloadBlob(fileBase() + "_標註.musicxml", annotatedXml(), "application/vnd.recordare.musicxml+xml"); });
 
@@ -3167,7 +4091,7 @@ input[type=file]{display:none}
       else $("err").textContent = "目前尚未開放圖檔辨識，請拖入 MusicXML（.musicxml／.xml／.mxl）檔。";
       return;
     }
-    if (f) { try { await openAnyFile(f); } catch (er) { $("err").textContent = "讀取失敗：" + er.message; } }
+    if (f && (await neGuard())) { try { await openAnyFile(f); setScoreSource({ type: "local", name: f.name }); } catch (er) { $("err").textContent = "讀取失敗：" + er.message; } }
   });
 
   if (window.SAMPLE_XML) loadText(window.SAMPLE_XML, true); else $("sample").hidden = true;

@@ -2,6 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>簡譜標註器</title>
+<link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif;background:#eef1f4;color:#1b2430}
@@ -61,6 +62,40 @@ details.sec>summary{font-size:13px;font-weight:700;color:#334;cursor:pointer}
 .side-hint{margin:14px 0 4px}
 .sg-top{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px}
 .sg-tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+#sheet.editing svg *{pointer-events:none}
+#sheet.editing svg rect.nh{pointer-events:all;cursor:pointer}
+#sheet.editing svg rect.nh:hover{fill:rgba(255,152,0,.12)}
+#sheet svg rect.nh.nsel{fill:rgba(255,152,0,.22);stroke:#f08c00;stroke-width:1.6}
+.ne-none{margin:4px 0 10px;line-height:1.7;font-size:13px}
+.ne-insp{border:1px solid #f3c58a;background:#fffaf2;border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.ne-head{display:flex;align-items:center;gap:4px}
+.ne-head b{font-size:14px}
+.ne-sp{flex:1}
+.ne-sm{padding:4px 8px;font-size:13px}
+.ne-cur{font-size:15px;margin:4px 0 8px;color:#1b2430}
+.ne-cur b{font-size:18px}
+.ne-row{display:flex;gap:6px;align-items:flex-start;margin:5px 0}
+.ne-l{flex:0 0 30px;font-size:12px;color:#667;padding-top:7px}
+.ne-btns{flex:1;display:flex;flex-wrap:wrap;gap:4px}
+.ne-btns button{padding:5px 8px;font-size:13px;background:#fff;color:#1b2430;border-color:#c5ccd5;margin:0}
+.ne-btns button:hover:not(:disabled){border-color:#2b6cb0;color:#2b6cb0}
+.ne-btns button.on{background:#2b6cb0;color:#fff;border-color:#2b6cb0}
+.ne-btns button:disabled{opacity:.4;cursor:not-allowed}
+.ne-digits button{flex:1 1 0;min-width:0;font-size:15px;font-weight:600}
+.ne-ly select{width:auto;flex:none}
+.ne-ly input[type=text]{flex:1;width:auto!important;min-width:0}
+.ne-msg{font-size:13px;color:#b45309;min-height:18px;margin-top:4px}
+.ne-msg.ok{color:#1b5e20}
+.ne-foot{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ne-foot label.chk{padding:0;margin-left:auto;font-size:13px}
+.ne-dirty{color:#c2410c;font-weight:700}
+.ne-dock{position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid #d5dbe2;box-shadow:0 -4px 16px rgba(0,0,0,.12);padding:8px 10px calc(8px + env(safe-area-inset-bottom));max-height:48vh;overflow:auto}
+.ne-dock[hidden]{display:none}
+.ne-dock .ne-insp{margin-bottom:6px}
+body.ne-docked .main{padding-bottom:52vh}
+@media print{.ne-dock{display:none!important}}
+.meta .ne-dirty{margin-left:8px;font-size:12px}
+.ne-keys{font-size:12px;border-collapse:collapse;margin:6px 0}.ne-keys td{padding:2px 8px 2px 0;color:#445}.ne-keys td:first-child{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;color:#1b2430}
 .menu-h{font-size:12px;color:#778;padding:4px 10px 2px}
 #recentList .mi{overflow:hidden;text-overflow:ellipsis;max-width:280px}
 .lib-bar{display:flex;gap:6px;align-items:center}
@@ -99,6 +134,7 @@ button.alt.danger{border-color:#e3a8a0}
 #dlgMsg{font-size:14px;color:#334;margin-bottom:10px;white-space:pre-line;word-break:break-all}
 #dlgBody input[type=text],#dlgBody select{width:100%;margin-bottom:8px}
 #dlgBody label.chk{font-size:13px}
+.dlg-choices{max-height:40vh;overflow:auto;margin-bottom:8px}.dlg-choices label.chk{padding:4px 0}
 .dlg-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:6px}
 button.danger-b{background:#b42318;border-color:#b42318;color:#fff}
 .lib-full{position:fixed;inset:0;z-index:60;background:#f4f6f9;display:flex;flex-direction:column}
@@ -193,7 +229,7 @@ input[type=file]{display:none}
 .row{break-inside:avoid;margin-bottom:4px}
 .row svg{display:block}
 @page{size:A4;margin:10mm}
-@media print{body{background:#fff}.top,.rail,.side,#err,.lib-full,.pop,.dlg-wrap{display:none!important}.shell{display:block;height:auto}.main{overflow:visible;padding:0}.page{box-shadow:none;margin:0;padding:0;width:auto;max-width:none}}
+@media print{rect.nh{fill:none!important;stroke:none!important}body{background:#fff}.top,.rail,.side,#err,.lib-full,.pop,.dlg-wrap{display:none!important}.shell{display:block;height:auto}.main{overflow:visible;padding:0}.page{box-shadow:none;margin:0;padding:0;width:auto;max-width:none}}
 </style></head><body>
 <header class="top">
 <h2 class="brand"><span class="full">簡譜標註器</span><span class="short">簡譜</span></h2>
@@ -232,7 +268,7 @@ input[type=file]{display:none}
 <button type="button" data-panel="tag" data-tip="標註與移調" aria-label="標註與移調">🎼</button>
 <button type="button" data-panel="info" data-tip="標題與歌詞" aria-label="標題與歌詞">📝</button>
 <button type="button" data-panel="lay" data-tip="版面" aria-label="版面">📐</button>
-<button type="button" data-panel="ed" data-tip="線上編寫" aria-label="線上編寫">✎</button>
+<button type="button" data-panel="ed" data-tip="編寫與修改" aria-label="編寫與修改">✎</button>
 <button type="button" data-panel="midi" data-tip="MIDI" aria-label="MIDI">🎹</button>
 <button type="button" data-panel="sing" data-tip="唱歌輸入" aria-label="唱歌輸入">🎤</button>
 </nav>
@@ -321,7 +357,33 @@ input[type=file]{display:none}
 <div class="hint" style="margin-top:10px">設定會自動存在這個瀏覽器，下次開啟沿用。</div>
 </section>
 
-<section id="edPanel" class="panel sp" data-p="ed" hidden><h3>✎ 線上編寫（簡譜文字輸入）</h3>
+<section id="edPanel" class="panel sp" data-p="ed" hidden><h3>✎ 編寫與修改</h3>
+<div class="seg" id="neTabs" style="margin-bottom:10px"><button type="button" data-ne-tab="pick">點選修改</button><button type="button" data-ne-tab="text">文字輸入</button></div>
+<div id="nePick">
+<div id="neInspWrap">
+<div id="neNone" class="hint ne-none">在樂譜上<b>點一個音</b>就能修改。也可以用鍵盤：← → 換音、1–7 改音高、[ ] 改音值、Ctrl+Z 復原（快速鍵見下方）。</div>
+<div id="neInsp" class="ne-insp" hidden>
+<div class="ne-head"><b id="nePos"></b><span class="ne-sp"></span><button type="button" id="nePrev" class="alt ne-sm" title="上一個音（←）">◀</button><button type="button" id="neNext" class="alt ne-sm" title="下一個音（→）">▶</button><button type="button" id="neDone" class="alt ne-sm" title="結束修改">✓ 完成</button></div>
+<div id="neCur" class="ne-cur"></div>
+<div class="ne-row"><span class="ne-l">音高</span><div class="ne-btns ne-digits" id="neDigits"><button type="button" data-d="1">1</button><button type="button" data-d="2">2</button><button type="button" data-d="3">3</button><button type="button" data-d="4">4</button><button type="button" data-d="5">5</button><button type="button" data-d="6">6</button><button type="button" data-d="7">7</button></div></div>
+<div class="ne-row"><span class="ne-l"></span><div class="ne-btns"><button type="button" data-ne-act="octDown" title="Shift+↓">低八度</button><button type="button" data-ne-act="octUp" title="Shift+↑">高八度</button><button type="button" data-ne-act="sharp" title="+">♯</button><button type="button" data-ne-act="flat" title="-">♭</button><button type="button" data-ne-act="natural">♮</button></div></div>
+<div class="ne-row"><span class="ne-l">音值</span><div class="ne-btns" id="neDurs"><button type="button" data-q="4">全</button><button type="button" data-q="2">二分</button><button type="button" data-q="1">四分</button><button type="button" data-q="0.5">八分</button><button type="button" data-q="0.25">十六分</button><button type="button" data-ne-act="dot" id="neDot" title=".">附點</button></div></div>
+<div class="ne-row"><span class="ne-l">其他</span><div class="ne-btns"><button type="button" data-ne-act="rest" title="0 或 Delete">變休止符</button><button type="button" data-ne-act="tie" id="neTie" title="T">連到下一音 ⌒</button><button type="button" data-ne-act="split">拆成兩個</button><button type="button" data-ne-act="merge">和下一個合併</button></div></div>
+<div class="ne-row"><span class="ne-l">歌詞</span><div class="ne-btns ne-ly"><select id="neVerse" title="第幾段"></select><input id="neLyric" type="text" placeholder="這個音的字（Enter 套用）"></div></div>
+<div id="neMsg" class="ne-msg"></div>
+</div>
+<div class="ne-foot"><button type="button" id="neUndo" class="alt">↶ 復原</button><button type="button" id="neRedo" class="alt">↷ 重做</button><label class="chk"><input id="neSound" type="checkbox" checked>發出聲音</label></div>
+</div>
+<div class="sec"><div class="sec-t">存檔 <span id="neDirtyTag" class="ne-dirty" hidden>● 未存檔</span></div>
+<div class="mi-row"><button type="button" id="neSaveBack" hidden>💾 存回樂譜庫</button><button type="button" id="neSaveAs" class="alt" hidden>另存到樂譜庫…</button><button type="button" id="neDl" class="alt">⬇ 下載 MusicXML</button></div>
+<div id="neSrc" class="hint"></div>
+</div>
+<details class="sec"><summary>鍵盤快速鍵</summary>
+<table class="ne-keys"><tr><td>← →</td><td>上一個／下一個音</td></tr><tr><td>1–7</td><td>改成該簡譜音</td></tr><tr><td>0、Delete</td><td>變休止符</td></tr><tr><td>↑ ↓</td><td>上／下一個音級</td></tr><tr><td>Shift+↑ ↓</td><td>升／降八度</td></tr><tr><td>+ −</td><td>升／降半音</td></tr><tr><td>[ ]</td><td>音值減半／加倍</td></tr><tr><td>.</td><td>附點</td></tr><tr><td>T</td><td>連結線到下一音</td></tr><tr><td>Ctrl+Z／Ctrl+Y</td><td>復原／重做</td></tr><tr><td>Ctrl+S</td><td>存檔</td></tr><tr><td>空白鍵</td><td>從選取的音開始播放／停止</td></tr><tr><td>Esc</td><td>取消選取</td></tr></table>
+<div class="hint">音高跟著「🎼 調式」：絕對音時 1–7＝C D E F G A B；首調時是該調的音階。八度取最接近原本的音。</div>
+</details>
+</div>
+<div id="neText" hidden>
 <div class="grid">
 <label>標題<input id="edTitle" type="text"></label>
 <label>調號<select id="edKey"></select></label>
@@ -339,6 +401,7 @@ input[type=file]{display:none}
 <code>-</code> 延長一拍（<code>5 - - -</code> 是全音符）；<code>_</code> 縮短一半（<code>1_ 2_</code> 是兩個八分、<code>1__</code> 十六分）；<code>.</code> 附點（<code>5.</code>）；<code>~</code> 連結線（<code>5 ~ 5</code>）；<code>|</code> 小節線只是方便閱讀，小節是依拍號自動切的。
 首調時小調以 6 為主音（調號選它的關係大調）。輸入後約半秒自動更新樂譜，可以直接「匯出 → MusicXML」。也可以用「🎹 MIDI」面板接鍵盤輸入。
 </div></details>
+</div>
 </section>
 
 <section id="midiPanel" class="panel sp" data-p="midi" hidden><h3>🎹 MIDI</h3>
@@ -437,6 +500,7 @@ input[type=file]{display:none}
 </div>
 <div id="lfDrop" class="lib-drop" hidden><div>放開就上傳到：<br><b></b></div></div>
 </div>
+<div id="neDock" class="ne-dock" hidden></div>
 <div id="libPop" class="pop" hidden></div>
 <div id="libDlg" class="dlg-wrap" hidden><div class="dlg" role="dialog" aria-modal="true"><h4 id="dlgT"></h4><div id="dlgMsg"></div><div id="dlgBody"></div><div id="dlgBtns" class="dlg-btns"></div></div></div>
 <script>%%VEXFLOW%%</script>

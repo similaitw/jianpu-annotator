@@ -518,6 +518,8 @@
           rc.setAttribute("rx", 4);
           rc.setAttribute("stroke", "none");
           rc.setAttribute("fill", "none");
+          rc.setAttribute("class", "nh");
+          rc.dataset.m = r0 + bi; rc.dataset.i = i;
           svg.insertBefore(rc, g);
           n.hl = rc;
         });
@@ -608,6 +610,7 @@
         svgEl(g, "path", { d: `M${x1} ${top} Q${(x1 + x2) / 2} ${top - 2 * h} ${x2} ${top}`, fill: "none", stroke: "#000", "stroke-width": 1.1, "stroke-linecap": "round" });
       });
     }
+    neAfterRender();
   }
 
   // ---------- 播放與匯出 ----------
@@ -623,6 +626,7 @@
       m.notes.forEach((n) => (end = Math.max(end, n.start + n.dur)));
       const len = end > 0 ? Math.max(end, 0) : full;
       m.notes.forEach((n) => {
+        n.tq = off + n.start;
         if (n.rest) return;
         const t = off + n.start;
         ns.push({ n, t, dur: n.dur });
@@ -643,7 +647,7 @@
     if (curHl) { curHl.setAttribute("fill", "none"); curHl = null; }
     $("play").textContent = "▶ 播放";
   }
-  function startPlay() {
+  function startPlay(fromQ) {
     if (!parsed) return;
     stopPlay();
     tl = timeline();
@@ -651,11 +655,13 @@
     spq = 60 / bpm;
     actx = new (window.AudioContext || window.webkitAudioContext)();
     const ctx = actx;
-    t0 = ctx.currentTime + 0.15;
+    const q0 = fromQ || 0;
+    t0 = ctx.currentTime + 0.15 - q0 * spq;
     const master = ctx.createGain();
     master.gain.value = 0.28;
     master.connect(ctx.destination);
     tl.audio.forEach((e) => {
+      if (e.t < q0 - 1e-6) return;
       const f = 440 * Math.pow(2, (e.midi - 69) / 12);
       const st = t0 + e.t * spq, du = Math.max(0.08, e.dur * spq * 0.97);
       const g = ctx.createGain();
@@ -750,6 +756,7 @@
     return out;
   }
 
+  let libBridge = null; // 樂譜庫（library.js）提供給點選修改存檔用
   const store = { get(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   /* @@include compose.js */
   /* @@include layout.js */
@@ -757,6 +764,7 @@
   /* @@include library.js */
   /* @@include midiin.js */
   /* @@include transpose.js */
+  /* @@include noteedit.js */
 
   // ---------- UI ----------
   function applyInfoToFields() {
@@ -777,6 +785,7 @@
     m.innerHTML = "<b></b>（<span></span>）";
     m.querySelector("b").textContent = ttl; m.querySelector("span").textContent = det;
     m.title = ttl + "（" + det + "）";
+    if (neDirty) m.insertAdjacentHTML("beforeend", '<span class="ne-dirty">● 未存檔</span>');
     $("tpShow").textContent = tp ? `${tp > 0 ? "升" : "降"} ${Math.abs(tp)} 個半音` : "原調";
   }
   async function loadText(text, fromSample) {
@@ -787,6 +796,7 @@
       $("err").textContent = "";
       $("title").dataset.touched = ""; $("composer").dataset.touched = "";
       applyInfoToFields();
+      neOnLoad(fromSample);
       showMeta();
       render();
     } catch (e) {
@@ -798,6 +808,7 @@
     stopPlay();
     try { parsed = parseScore(transposeXml(origText, tpVal())); showMeta(); render(); }
     catch (e) { $("err").textContent = "移調失敗：" + e.message; }
+    neAfterTranspose();
   }
   const tpSet = (v) => { $("tpSemi").value = Math.max(-24, Math.min(24, v)); $("tpPreset").value = ""; retranspose(); };
   document.querySelectorAll("[data-tp]").forEach((b) => b.addEventListener("click", () => tpSet(tpVal() + parseInt(b.dataset.tp))));
@@ -807,10 +818,11 @@
 
   $("file").addEventListener("change", async (ev) => {
     const f = ev.target.files[0];
-    if (!f) return;
-    try { await openAnyFile(f); } catch (e) { $("err").textContent = "讀取失敗：" + e.message; }
+    ev.target.value = "";
+    if (!f || !(await neGuard())) return;
+    try { await openAnyFile(f); setScoreSource({ type: "local", name: f.name }); } catch (e) { $("err").textContent = "讀取失敗：" + e.message; }
   });
-  $("sample").addEventListener("click", () => loadText(window.SAMPLE_XML, true));
+  $("sample").addEventListener("click", async () => { if (!(await neGuard())) return; await loadText(window.SAMPLE_XML, true); setScoreSource({ type: "sample" }); });
   ["kind", "mode", "minorMode", "perRow", "fontSize", "showLyrics", "showTies", "showSlurs", "lyricSize", "lyricText", "showStaff", "sideMargin", "barPad", "rowGap", "jpGap", "lyLine", "title", "composer", "singer", "subtitle"].forEach((id) => {
     $(id).addEventListener("input", (e) => { if (id === "title" || id === "composer") e.target.dataset.touched = "1"; render(); if (id === "title" && parsed) showMeta(); });
     $(id).addEventListener("change", render);
@@ -821,7 +833,7 @@
   $("dlMidi").addEventListener("click", () => { if (parsed) downloadBlob(fileBase() + ".mid", buildMidi(), "audio/midi"); });
   $("dlXmlPlain").addEventListener("click", () => {
     if (!parsed) return;
-    downloadBlob(fileBase() + ".musicxml", '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(parsed.doc.documentElement), "application/vnd.recordare.musicxml+xml");
+    downloadBlob(fileBase() + ".musicxml", neSerialize(parsed.doc), "application/vnd.recordare.musicxml+xml");
   });
   $("dlXml").addEventListener("click", () => { if (parsed) downloadBlob(fileBase() + "_標註.musicxml", annotatedXml(), "application/vnd.recordare.musicxml+xml"); });
 
@@ -931,7 +943,7 @@
       else $("err").textContent = "目前尚未開放圖檔辨識，請拖入 MusicXML（.musicxml／.xml／.mxl）檔。";
       return;
     }
-    if (f) { try { await openAnyFile(f); } catch (er) { $("err").textContent = "讀取失敗：" + er.message; } }
+    if (f && (await neGuard())) { try { await openAnyFile(f); setScoreSource({ type: "local", name: f.name }); } catch (er) { $("err").textContent = "讀取失敗：" + er.message; } }
   });
 
   if (window.SAMPLE_XML) loadText(window.SAMPLE_XML, true); else $("sample").hidden = true;

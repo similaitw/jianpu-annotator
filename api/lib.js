@@ -1,11 +1,13 @@
 // 我的樂譜庫：樂譜存在 Vercel Blob「私人」儲存區，要密碼（環境變數 LIB_PASSWORD）才能讀寫。
-// 一個函式處理全部動作：?a=list | file | upload | delete | reindex | rename | move | deleteMany | mkdir | renameFolder | rmdir
+// 一個函式處理全部動作：?a=list | file | upload | delete | reindex | rename | move | deleteMany | mkdir | renameFolder | rmdir | save | history | restore
 // 資料夾不是實體，只是路徑前綴；空資料夾記在 index.json 的 folders 陣列。
 import { put, get, del, list, copy } from "@vercel/blob";
 import crypto from "node:crypto";
 
 const ROOT = "lib/files/";
 const INDEX = "lib/index.json";
+const HIST = "lib/history/"; // 存回樂譜庫前的舊版備份：lib/history/<檔案路徑>/<時間>.<副檔名>，每首留最近 5 版
+const KEEP = 5;
 const EXTS = [".musicxml", ".xml", ".mxl", ".mid", ".midi"];
 const MAX_BYTES = 3 * 1024 * 1024; // 單檔 3 MB（函式請求上限約 4.5 MB，base64 會變大）
 
@@ -116,6 +118,34 @@ async function applyMoves(idx, pairs) {
   });
   return { items, errors };
 }
+async function readBlob(p) {
+  const r = await get(p, { access: "private" });
+  if (!r) return null;
+  return Buffer.from(await new Response(r.stream).arrayBuffer());
+}
+async function listAll(prefix) {
+  const out = []; let cursor;
+  do {
+    const r = await list({ prefix, cursor, limit: 1000 });
+    out.push(...r.blobs);
+    cursor = r.hasMore ? r.cursor : undefined;
+  } while (cursor);
+  return out;
+}
+// 把目前的檔案複製一份到歷史區，只留最近 KEEP 版
+async function backup(f) {
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const to = HIST + f + "/" + stamp + f.slice(f.lastIndexOf("."));
+  try { await copy(ROOT + f, to, { access: "private", allowOverwrite: true, contentType: "application/octet-stream" }); }
+  catch (e) {
+    const buf = await readBlob(ROOT + f);
+    if (!buf) return;
+    await put(to, buf, { access: "private", allowOverwrite: true, contentType: "application/octet-stream" });
+  }
+  const vs = (await listAll(HIST + f + "/")).sort((a, b) => a.pathname.localeCompare(b.pathname));
+  const old = vs.slice(0, Math.max(0, vs.length - KEEP)).map((b) => b.pathname);
+  if (old.length) await del(old).catch(() => {});
+}
 const joinPath = (folder, name) => (folder ? folder + "/" : "") + name;
 const baseName = (f) => f.slice(f.lastIndexOf("/") + 1);
 
@@ -191,6 +221,43 @@ export default async function handler(req, res) {
       const moved = new Set(files);
       const folders = idx.folders.concat(idx.items.filter((it) => moved.has(it.file) && it.folder).map((it) => it.folder));
       return res.status(200).json({ ...(await writeIndex(r.items, folders)), errors: r.errors });
+    }
+    if (a === "save" && req.method === "POST") {
+      const body = bodyOf(req);
+      const f = cleanPath(body.file);
+      if (!f) return res.status(400).json({ error: "檔名不正確" });
+      if (!/\.(musicxml|xml)$/i.test(f)) return res.status(400).json({ error: "只能存回 .musicxml／.xml 檔" });
+      const buf = Buffer.from(String(body.data || ""), "base64");
+      if (!buf.length) return res.status(400).json({ error: "檔案是空的" });
+      if (buf.length > MAX_BYTES) return res.status(413).json({ error: "檔案太大（上限 3 MB）" });
+      const idx = await loadIndex();
+      const it = idx.items.find((x) => x.file === f);
+      if (!it) return res.status(404).json({ error: "樂譜庫裡找不到原檔（可能已被移動或刪除），請改用「另存到樂譜庫」" });
+      if (body.baseUpdatedAt && it.uploadedAt !== body.baseUpdatedAt) return res.status(409).json({ error: "這首在別的地方被改過" });
+      await backup(f);
+      await put(ROOT + f, buf, { access: "private", allowOverwrite: true, contentType: "application/octet-stream" });
+      const item = toItem(f, buf.length, new Date().toISOString());
+      const data = await writeIndex(idx.items.map((x) => (x.file === f ? item : x)), idx.folders);
+      return res.status(200).json({ ...data, item });
+    }
+    if (a === "history" && req.method === "POST") {
+      const f = cleanPath(bodyOf(req).file);
+      if (!f) return res.status(400).json({ error: "檔名不正確" });
+      const vs = (await listAll(HIST + f + "/")).sort((a, b) => b.pathname.localeCompare(a.pathname));
+      return res.status(200).json({ versions: vs.map((b) => ({ version: baseName(b.pathname), size: b.size, uploadedAt: b.uploadedAt })) });
+    }
+    if (a === "restore" && req.method === "POST") {
+      const body = bodyOf(req);
+      const f = cleanPath(body.file), v = cleanSeg(body.version);
+      if (!f || !v) return res.status(400).json({ error: "檔名不正確" });
+      const buf = await readBlob(HIST + f + "/" + v);
+      if (!buf) return res.status(404).json({ error: "找不到這個版本" });
+      const idx = await loadIndex();
+      if (idx.items.some((x) => x.file === f)) await backup(f); // 還原前也先備份目前的版本，可以再還原回來
+      await put(ROOT + f, buf, { access: "private", allowOverwrite: true, contentType: "application/octet-stream" });
+      const item = toItem(f, buf.length, new Date().toISOString());
+      const data = await writeIndex(idx.items.filter((x) => x.file !== f).concat(item), idx.folders);
+      return res.status(200).json({ ...data, item });
     }
     if (a === "mkdir" && req.method === "POST") {
       const folder = cleanFolder(bodyOf(req).folder);
