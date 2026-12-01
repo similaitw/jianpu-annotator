@@ -6,7 +6,9 @@
 - 吹中音薩克斯風（E♭ alto），簡譜預設**絕對音 C=1**。
 
 ## 目前任務
-**照 `docs/layout-v3-spec.md` 重整版面**，按階段做，每完成一階段就在規格書「進度」打勾、commit、push。
+兩份規格書，按階段做，每完成一階段就在規格書「進度」打勾、commit、push：
+1. `docs/layout-v3-spec.md`：版面重整（先做）
+2. `docs/note-edit-spec.md`：點選音符修改與存檔（建議 v3 階段 2 完成後開始；使用者指定時以使用者為準）
 
 ## 專案結構
 - 單一頁面網站：`src/template.html`（版面＋CSS）、`src/app.js`（主程式），用 `/* @@include xxx.js */` 引入 `compose.js layout.js sing.js library.js midiin.js transpose.js`。
