@@ -137,7 +137,7 @@
     $("side").hidden = !name;
     sideCur = name;
     document.querySelectorAll("#rail [data-panel]").forEach((b) => b.classList.toggle("on", b.dataset.panel === name));
-    $("railMore").classList.toggle("on", ["ed", "midi", "sing"].includes(name));
+    $("railMore").classList.toggle("on", ["ed", "midi", "sing", "px"].includes(name));
     document.querySelectorAll("#railPop [data-pop]").forEach((b) => b.classList.toggle("on", b.dataset.pop === name));
     $("railPop").hidden = true;
     $("side").style.transform = "";

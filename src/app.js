@@ -499,6 +499,7 @@
       // 起始線內縮到譜號、調號之後（與五線譜音符起點相同基準），讓每個小節前後留白一致
       const jpStart = bars[0].startX - 5 - num("barPad", 0, 0, 40);
       line(jpStart + 0.6, barTop, jpStart + 0.6, barBot, 1.2);
+      bars.forEach((b, bi) => { measures[r0 + bi].geo = { svg, x0: bi === 0 ? jpStart : b.x0, x1: b.x1, jy0: barTop - 8 * k, jy1: baseY + 15 * k, sy0: 2, sy1: barTop - 10 * k, staff: showStaff }; });
       bars.forEach((b, bi) => {
         const last = r0 + bi === measures.length - 1;
         if (last) { line(b.x1 - 4.5, barTop, b.x1 - 4.5, barBot, 1.2); line(b.x1 - 0.8, barTop, b.x1 - 0.8, barBot, 3); }
@@ -611,6 +612,7 @@
       });
     }
     neAfterRender();
+    pxAfterRender();
   }
 
   // ---------- 播放與匯出 ----------
@@ -622,6 +624,7 @@
     let off = 0;
     const ns = [], audio = [];
     measures.forEach((m) => {
+      m.q0 = off;
       let end = 0;
       m.notes.forEach((n) => (end = Math.max(end, n.start + n.dur)));
       const len = end > 0 ? Math.max(end, 0) : full;
@@ -639,31 +642,15 @@
     return { notes: ns, audio, total: off };
   }
 
-  let actx = null, playing = false, raf = 0, curHl = null, t0 = 0, spq = 0.6, tl = null;
-  function stopPlay() {
-    playing = false;
-    cancelAnimationFrame(raf);
-    if (actx) { try { actx.close(); } catch (e) {} actx = null; }
-    if (curHl) { curHl.setAttribute("fill", "none"); curHl = null; }
-    $("play").textContent = "▶ 播放";
-  }
-  function startPlay(fromQ) {
-    if (!parsed) return;
-    stopPlay();
-    tl = timeline();
-    const bpm = (parsed.info.tempo || 90) * ((parseFloat($("speed").value) || 100) / 100);
-    spq = 60 / bpm;
-    actx = new (window.AudioContext || window.webkitAudioContext)();
-    const ctx = actx;
-    const q0 = fromQ || 0;
-    t0 = ctx.currentTime + 0.15 - q0 * spq;
+  // 合成音色：把 audio 事件排進任一個 AudioContext（播放、匯出 WAV、錄影共用）
+  function scheduleSynth(ctx, dest, t0, spq, audio, q0, q1) {
     const master = ctx.createGain();
     master.gain.value = 0.28;
-    master.connect(ctx.destination);
-    tl.audio.forEach((e) => {
-      if (e.t < q0 - 1e-6) return;
+    master.connect(dest);
+    audio.forEach((e) => {
+      if (e.t < q0 - 1e-6 || e.t >= q1 - 1e-6) return;
       const f = 440 * Math.pow(2, (e.midi - 69) / 12);
-      const st = t0 + e.t * spq, du = Math.max(0.08, e.dur * spq * 0.97);
+      const st = t0 + e.t * spq, du = Math.max(0.08, Math.min(e.dur, q1 - e.t) * spq * 0.97);
       const g = ctx.createGain();
       g.gain.setValueAtTime(0, st);
       g.gain.linearRampToValueAtTime(1, st + 0.012);
@@ -680,14 +667,45 @@
         o.start(st); o.stop(st + du + 0.25);
       });
     });
+    return master;
+  }
+  const playSpq = () => 60 / ((parsed.info.tempo || 90) * ((parseFloat($("speed").value) || 100) / 100));
+  // 目前播放到的音（給游標與錄影用）
+  function noteAtQ(q) { if (!tl) return null; for (const e of tl.notes) if (q >= e.t - 1e-6 && q < e.t + e.dur - 1e-6) return e.n; return null; }
+
+  let actx = null, playing = false, raf = 0, curHl = null, t0 = 0, spq = 0.6, tl = null, playEndQ = Infinity, onPlayTick = null;
+  function stopPlay() {
+    playing = false;
+    cancelAnimationFrame(raf);
+    if (actx) { try { actx.close(); } catch (e) {} actx = null; }
+    if (curHl) { curHl.setAttribute("fill", "none"); curHl = null; }
+    $("play").textContent = "▶ 播放";
+    if (typeof pxOnStop === "function") pxOnStop();
+  }
+  // fromQ／toQ：從第幾拍播到第幾拍（四分音符為單位）；loop：到尾端從頭再來
+  function startPlay(fromQ, toQ, loop) {
+    if (!parsed) return;
+    stopPlay();
+    tl = timeline();
+    spq = playSpq();
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = actx;
+    const q0 = fromQ || 0, q1 = toQ == null ? tl.total : Math.min(toQ, tl.total);
+    playEndQ = q1;
+    t0 = ctx.currentTime + 0.15 - q0 * spq;
+    const sched = (base) => scheduleSynth(ctx, ctx.destination, base, spq, tl.audio, q0, q1);
+    sched(t0);
+    let loopBase = t0, nextBase = null;
     playing = true;
     $("play").textContent = "■ 停止";
     const tick = () => {
       if (!playing) return;
-      const q = (ctx.currentTime - t0) / spq;
-      if (q > tl.total + 0.3) { stopPlay(); return; }
-      let hit = null;
-      for (const e of tl.notes) if (q >= e.t - 1e-6 && q < e.t + e.dur - 1e-6) { hit = e.n; break; }
+      let q = (ctx.currentTime - loopBase) / spq;
+      if (loop && nextBase == null && q > q1 - 1) { nextBase = loopBase + (q1 - q0) * spq; sched(nextBase); }
+      if (nextBase != null && ctx.currentTime >= nextBase + q0 * spq) { loopBase = nextBase; nextBase = null; q = (ctx.currentTime - loopBase) / spq; }
+      if (!loop && q > q1 + 0.3) { stopPlay(); return; }
+      t0 = loopBase;
+      const hit = noteAtQ(q);
       const rc = hit && hit.hl;
       if (rc !== curHl) {
         if (curHl) curHl.setAttribute("fill", "none");
@@ -698,6 +716,7 @@
           if (r.top < 90 || r.bottom > window.innerHeight - 20) curHl.scrollIntoView({ block: "center", behavior: "smooth" });
         }
       }
+      if (onPlayTick) onPlayTick(q, hit);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -765,6 +784,7 @@
   /* @@include midiin.js */
   /* @@include transpose.js */
   /* @@include noteedit.js */
+  /* @@include extras.js */
 
   // ---------- UI ----------
   function applyInfoToFields() {

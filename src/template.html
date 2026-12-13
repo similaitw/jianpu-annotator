@@ -206,6 +206,18 @@ input[type=file]{display:none}
 .sg-big.stop{background:#c0392b;border-color:#c0392b}
 .sg-msg{font-size:14px;color:#1b5e20;margin:4px 0}
 .hint{font-size:12px;color:#667;width:100%}
+.px-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.px-row input[type=number]{width:60px}
+.px-cover{cursor:pointer}
+.px-cover:hover rect{fill:#e3ecf8}
+.vid-dlg{max-width:760px;width:96vw}
+.vid-body{display:flex;gap:16px;align-items:flex-start}
+#vidCv{width:220px;height:auto;aspect-ratio:9/16;border:1px solid #ccd;border-radius:8px;background:#fff;flex:none}
+.vid-side{flex:1;min-width:0}
+.vid-bar{height:6px;background:#e5e9ef;border-radius:3px;overflow:hidden;margin:10px 0}
+#vidProg{height:100%;width:0;background:#1f6feb}
+@media (max-width:600px){.vid-body{flex-direction:column;align-items:center}#vidCv{width:160px}}
+@media print{.px-cover text{display:none}}
 .page{width:100%;max-width:1040px;margin:0 auto 18px;background:#fff;padding:10mm 10mm;box-shadow:0 2px 12px rgba(0,0,0,.12)}
 @media (max-width:899px){.page{padding:8px}}
 .head{text-align:center;margin-bottom:6px}
@@ -306,6 +318,9 @@ label.chk{min-height:40px}
 <button id="dlMidi" class="mi" type="button">⬇ MIDI</button>
 <button id="dlXmlPlain" class="mi" type="button">⬇ MusicXML</button>
 <button id="dlXml" class="mi" type="button">⬇ 標註版 MusicXML</button>
+<div class="menu-sep"></div>
+<button id="dlWav" class="mi" type="button">🔊 WAV 音檔</button>
+<button id="recVideo" class="mi" type="button">🎬 錄成直式短影片</button>
 </div></details>
 </div>
 </header>
@@ -318,9 +333,10 @@ label.chk{min-height:40px}
 <button type="button" class="rail-mob-hide" data-panel="ed" data-tip="編寫與修改" aria-label="編寫與修改">✎</button>
 <button type="button" class="rail-mob-hide" data-panel="midi" data-tip="MIDI" aria-label="MIDI">🎹</button>
 <button type="button" class="rail-mob-hide" data-panel="sing" data-tip="唱歌輸入" aria-label="唱歌輸入">🎤</button>
+<button type="button" class="rail-mob-hide" data-panel="px" data-tip="挑戰練習" aria-label="挑戰練習">🎯</button>
 <button type="button" id="railMore" class="rail-more" aria-label="更多">⋯</button>
 </nav>
-<div id="railPop" class="rail-pop" hidden><button type="button" data-pop="ed">✎ 編寫與修改</button><button type="button" data-pop="midi">🎹 MIDI</button><button type="button" data-pop="sing">🎤 唱歌輸入</button></div>
+<div id="railPop" class="rail-pop" hidden><button type="button" data-pop="ed">✎ 編寫與修改</button><button type="button" data-pop="midi">🎹 MIDI</button><button type="button" data-pop="sing">🎤 唱歌輸入</button><button type="button" data-pop="px">🎯 挑戰練習</button></div>
 <aside class="side" id="side" hidden>
 <div class="side-grab" id="sideGrab" title="往下滑關閉"></div>
 <div class="side-body" id="sideBody">
@@ -488,6 +504,23 @@ label.chk{min-height:40px}
 </div>
 </section>
 
+<section id="pxPanel" class="panel sp" data-p="px" hidden><h3>🎯 挑戰練習</h3>
+<div class="hint" style="margin-bottom:8px">選一段小節，把譜遮起來讓學生聽音或看譜填寫；點遮住的小節就揭曉。</div>
+<div class="sec-t">練習範圍</div>
+<div class="px-row">第 <input id="pxFrom" type="number" min="1" value="1"> 到 <input id="pxTo" type="number" min="1" value="16"> 小節 <span id="pxCount" class="hint" style="width:auto"></span></div>
+<div class="sec"><div class="sec-t">遮住</div>
+<div class="seg" id="pxCoverSeg"><button type="button" data-cv="none">不遮</button><button type="button" data-cv="jp">簡譜</button><button type="button" data-cv="staff">五線譜</button><button type="button" data-cv="all">全部</button></div>
+<div class="px-row"><button id="pxReveal" type="button" class="alt">全部揭曉</button><button id="pxRecover" type="button" class="alt">重新遮住</button></div>
+<div class="hint">遮「簡譜」：看五線譜寫簡譜。遮「五線譜」：看簡譜寫五線譜。遮「全部」：聽音練習。</div>
+</div>
+<div class="sec"><div class="sec-t">聽這一段</div>
+<div class="px-row"><button id="pxPlay" type="button">▶ 播放這段</button><label class="chk"><input id="pxLoop" type="checkbox" checked>循環</label></div>
+</div>
+<div class="sec"><div class="sec-t">發給學生</div>
+<div class="px-row"><button id="pxDl" type="button" class="alt">⬇ 只下載這段 MusicXML</button></div>
+<div class="hint">截出這幾小節（保留調號、拍號），學生可以用「✎ 編寫與修改」改完再交回。</div>
+</div>
+</section>
 <section id="singPanel" class="panel sp sing" data-p="sing" hidden><h3>🎤 唱歌輸入</h3>
 <div class="sg-top">
 <button id="sgGo" type="button" class="sg-big">● 開始錄音</button>
@@ -552,6 +585,15 @@ label.chk{min-height:40px}
 </div>
 <div id="neDock" class="ne-dock" hidden></div>
 <div id="libPop" class="pop" hidden></div>
+<div id="vidDlg" class="dlg-wrap" hidden><div class="dlg vid-dlg" role="dialog" aria-modal="true"><h4>🎬 錄成直式短影片</h4>
+<div class="vid-body"><canvas id="vidCv" width="1080" height="1920"></canvas>
+<div class="vid-side">
+<div class="hint" id="vidMsg">會一邊播放一邊錄下畫面和聲音（1080×1920 直式），可以貼到 Instagram、Threads。錄影時請讓這個分頁保持在最前面。</div>
+<label class="px-row">範圍：第 <input id="vidFrom" type="number" min="1" value="1"> 到 <input id="vidTo" type="number" min="1" value="1"> 小節</label>
+<div class="hint" id="vidLen"></div>
+<div class="vid-bar"><div id="vidProg"></div></div>
+<div class="dlg-btns"><button id="vidGo" type="button">● 開始錄影</button><button id="vidStop" type="button" class="alt" hidden>■ 停止</button><button id="vidSave" type="button" hidden>⬇ 下載影片</button><button id="vidClose" type="button" class="alt">關閉</button></div>
+</div></div></div></div>
 <div id="libDlg" class="dlg-wrap" hidden><div class="dlg" role="dialog" aria-modal="true"><h4 id="dlgT"></h4><div id="dlgMsg"></div><div id="dlgBody"></div><div id="dlgBtns" class="dlg-btns"></div></div></div>
 <script>%%VEXFLOW%%</script>
 <script>%%SAMPLE%%</script>
