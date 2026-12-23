@@ -11,7 +11,7 @@
 2. `docs/note-edit-spec.md`：點選音符修改與存檔（建議 v3 階段 2 完成後開始；使用者指定時以使用者為準）
 
 ## 專案結構
-- 單一頁面網站：`src/template.html`（版面＋CSS）、`src/app.js`（主程式），用 `/* @@include xxx.js */` 引入 `compose.js layout.js sing.js library.js midiin.js transpose.js`。
+- 單一頁面網站：`src/template.html`（版面＋CSS）、`src/app.js`（主程式），用 `/* @@include xxx.js */` 引入 `compose.js layout.js sing.js library.js midiin.js transpose.js noteedit.js extras.js backing.js`（`backing.js`：SoundFont 音色與 🎧 伴奏檔）。
 - **改完一定要跑 `python3 build.py`** 產生 `index.html`（commit 時要一起放進去）。Vercel 也會用 `vercel.json` 的 buildCommand 再建一次。
 - `vendor/vexflow-bravura.js`：VexFlow（內嵌，不連 CDN）。
 - `api/lib.js`：我的樂譜庫後端（Vercel Function），Vercel Blob **私人**儲存區 `jianpu-library`（store_8incQvt1RF91ToBv），密碼在環境變數 `LIB_PASSWORD`（不要讀取、不要印出、不要改）。
