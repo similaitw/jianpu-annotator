@@ -14,14 +14,15 @@
 - 單一頁面網站：`src/template.html`（版面＋CSS）、`src/app.js`（主程式），用 `/* @@include xxx.js */` 引入 `compose.js layout.js sing.js library.js midiin.js transpose.js`。
 - **改完一定要跑 `python3 build.py`** 產生 `index.html`（commit 時要一起放進去）。Vercel 也會用 `vercel.json` 的 buildCommand 再建一次。
 - `vendor/vexflow-bravura.js`：VexFlow（內嵌，不連 CDN）。
-- `api/lib.js`：我的樂譜庫後端（Vercel Function），Vercel Blob **私人**儲存區 `jianpu-library`（store_8incQvt1RF91ToBv），密碼在環境變數 `LIB_PASSWORD`（不要讀取、不要印出、不要改）。
+- `api/lib.js`：我的樂譜庫後端（Vercel Function），資料存在 Turso（`@libsql/client/web`），連線用環境變數 `TURSO_DATABASE_URL`、`TURSO_AUTH_TOKEN`；密碼在環境變數 `LIB_PASSWORD`（三個都不要讀取、不要印出、不要改）。**不要再用 Vercel Blob**（Hobby 額度會超過被停用）。
 - `backend/`：圖檔辨識（homr）Docker 後端，目前網頁上隱藏（`OMR_ENABLED = false`），不要動。
 - `v1.html`：舊版，保留不動。
 
 ## 本機測試
 ```bash
 python3 build.py
-node tools/dev/server.mjs          # http://localhost:8790/?lib ，樂譜庫密碼 testpw（假 Blob，存在記憶體）
+node tools/dev/server.mjs          # http://localhost:8790/?lib ，樂譜庫密碼 testpw（資料庫存在記憶體）
+node tools/dev/api-test.mjs        # 樂譜庫 API 自動測試（伺服器開著時跑）
 ```
 - 用 Python Playwright（Chromium）測：桌機 1280×800、手機 390×800，**截圖自己看過**再 push；同時收集 `pageerror` 和 console error。
 - 唱歌輸入可用假麥克風：Chromium 參數 `--use-fake-ui-for-media-stream --use-fake-device-for-media-stream --use-file-for-fake-audio-capture=<wav>`。
@@ -33,7 +34,7 @@ node tools/dev/server.mjs          # http://localhost:8790/?lib ，樂譜庫密�
 - Commit 作者：`git -c user.name="similaitw" -c user.email="similai.tw@gmail.com" commit`
 
 ## 規則
-- 不能產生任何費用（Vercel Hobby、Blob 免費額度內）；不要加付費服務。
+- 不能產生任何費用（Vercel Hobby、Turso 免費方案內）；不要加付費服務。
 - 公開 repo 只放公有領域或自己授權的範例曲。
 - 不要用 `alert()`／`confirm()`／`prompt()`，改用頁內提示。
 - 列印／PDF 只印樂譜，A4。
