@@ -1,0 +1,3 @@
+# .bat 直接存成 Windows 換行（CRLF），下載 ZIP 也不會壞
+*.bat -text
+*.command text eol=lf
