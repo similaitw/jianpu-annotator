@@ -281,7 +281,44 @@ button,.btn{min-height:40px}
 input[type=text],input[type=number],input[type=search],input[type=password],select{min-height:40px;font-size:16px}
 label.chk{min-height:40px}
 .page{padding:8px}
+.ka-bar{left:6px;right:6px;bottom:calc(var(--tab) + 6px + env(safe-area-inset-bottom));padding:6px 8px;z-index:47}
+.ka-ctl{gap:4px;justify-content:space-between}
+.ka-ctl button{padding:0 8px;min-width:40px}
+body.ka-on .main{padding-bottom:calc(var(--tab) + 160px + env(safe-area-inset-bottom))}
+body.ka-on .side{bottom:calc(var(--tab) + 132px + env(safe-area-inset-bottom));max-height:calc(70vh - 132px)}
 }
+.ka-list{margin-top:6px}
+.ka-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 0;border-bottom:1px solid #eef0f3}
+.ka-t{flex:1 1 120px;font-size:15px;min-width:0}
+.ka-vs{display:flex;flex-wrap:wrap;gap:4px}
+.ka-v{display:inline-flex}
+.ka-pick{padding:4px 10px;margin:0;font-size:13px}
+.ka-pick.on{background:#2b6cb0;color:#fff}
+.ka-v .ka-del{padding:4px 7px;margin:0;border-left:none;border-top-left-radius:0;border-bottom-left-radius:0;color:#b42318;font-size:13px}
+.ka-v .ka-del.sure{background:#b42318;color:#fff;border-color:#b42318}
+.ka-v:has(.ka-del) .ka-pick{border-top-right-radius:0;border-bottom-right-radius:0}
+.ka-msg{font-size:13px;color:#1b5e20;min-height:0;margin-top:6px}.ka-msg.bad{color:#b45309}.ka-msg:empty{display:none}
+.ka-note{margin-top:10px}
+.ka-empty{padding:12px 0}
+.ka-bar{position:fixed;left:calc(var(--rail) + 10px);right:10px;bottom:10px;z-index:46;background:#fff;border:1px solid #d5dbe2;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:8px 12px;max-width:760px;margin:0 auto}
+.ka-bar[hidden]{display:none}
+.ka-top{display:flex;align-items:center;gap:8px}
+.ka-title{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ka-time{font-size:12px;color:#556;font-variant-numeric:tabular-nums}
+.ka-x{padding:2px 10px;margin:0}
+.ka-seekwrap{position:relative;margin:4px 0}
+.ka-seekwrap input{width:100%;position:relative;z-index:1;margin:0}
+.ka-band{position:absolute;top:50%;height:10px;margin-top:-5px;background:rgba(255,152,0,.35);border-radius:4px}
+.ka-band[hidden]{display:none}
+.ka-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ka-ctl button{margin:0;padding:6px 10px}
+#kaPlay{min-width:52px}
+.ka-grp{display:inline-flex;gap:2px}
+.ka-key{min-width:64px}
+.ka-key.on,#kaA.on,#kaB.on{background:#fff4e5;border-color:#f08c00;color:#b45309;font-weight:700}
+#kaSpeed{width:auto}
+body.ka-on .main{padding-bottom:150px}
+@media print{.ka-bar{display:none!important}}
 @page{size:A4;margin:10mm}
 @media print{html,body{height:auto!important;overflow:visible!important}.shell{display:block!important;height:auto!important}.main,body.ne-docked .main{padding:0!important;overflow:visible!important;margin:0!important}.side-grab,.rail-pop,#railMore{display:none!important}rect.nh{fill:none!important;stroke:none!important}body{background:#fff}.top,.rail,.side,#err,.lib-full,.pop,.dlg-wrap{display:none!important}.shell{display:block;height:auto}.main{overflow:visible;padding:0}.page{box-shadow:none;margin:0;padding:0;width:auto;max-width:none}}
 </style></head><body>
@@ -327,6 +364,7 @@ label.chk{min-height:40px}
 <div class="shell">
 <nav class="rail" id="rail">
 <button type="button" id="libTab" data-panel="lib" data-tip="我的樂譜庫" aria-label="我的樂譜庫" hidden>📚</button>
+<button type="button" data-panel="ka" data-tip="點歌練習（伴奏、升降 Key）" aria-label="點歌練習">🎷</button>
 <button type="button" data-panel="tag" data-tip="標註與移調" aria-label="標註與移調">🎼</button>
 <button type="button" data-panel="info" data-tip="標題與歌詞" aria-label="標題與歌詞">📝</button>
 <button type="button" data-panel="lay" data-tip="版面" aria-label="版面">📐</button>
@@ -504,6 +542,13 @@ label.chk{min-height:40px}
 </div>
 </section>
 
+<section id="kaPanel" class="panel sp" data-p="ka" hidden><h3>🎷 點歌練習</h3>
+<div class="lib-bar"><input id="kaSearch" type="search" placeholder="搜尋歌名…"><button id="kaAddBtn" type="button" class="alt" title="加入這台裝置上的音檔（例如去人聲做好的伴奏）">＋ 音檔</button><button id="kaReload" type="button" class="alt" title="重新讀歌單">↻</button></div>
+<input id="kaFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac" multiple>
+<div id="kaMsg" class="ka-msg"></div>
+<div id="kaList" class="ka-list"></div>
+<div class="hint ka-note">點版本就播放，下方播放列可以變速、升降 Key、A-B 循環，邊播邊看譜。內建伴奏來自點歌練習網站；「＋ 音檔」加的歌只存在這台裝置。</div>
+</section>
 <section id="pxPanel" class="panel sp" data-p="px" hidden><h3>🎯 挑戰練習</h3>
 <div class="hint" style="margin-bottom:8px">選一段小節，把譜遮起來讓學生聽音或看譜填寫；點遮住的小節就揭曉。</div>
 <div class="sec-t">練習範圍</div>
@@ -584,6 +629,17 @@ label.chk{min-height:40px}
 <div id="lfDrop" class="lib-drop" hidden><div>放開就上傳到：<br><b></b></div></div>
 </div>
 <div id="neDock" class="ne-dock" hidden></div>
+<div id="kaBar" class="ka-bar" hidden>
+<div class="ka-top"><span id="kaTitle" class="ka-title"></span><span id="kaTime" class="ka-time">0:00 / 0:00</span><button id="kaClose" type="button" class="alt ka-x" aria-label="關閉播放列">×</button></div>
+<div class="ka-seekwrap"><div id="kaBand" class="ka-band" hidden></div><input id="kaSeek" type="range" min="0" max="1000" value="0" aria-label="播放位置"></div>
+<div class="ka-ctl">
+<button id="kaBack" type="button" class="alt" aria-label="倒退 5 秒">−5s</button><button id="kaPlay" type="button" aria-label="播放">▶</button><button id="kaFwd" type="button" class="alt" aria-label="快轉 5 秒">+5s</button>
+<span class="ka-grp"><button id="kaKeyDn" type="button" class="alt" aria-label="降半音">♭</button><button id="kaKey" type="button" class="alt ka-key" title="按一下回到原調">原調</button><button id="kaKeyUp" type="button" class="alt" aria-label="升半音">♯</button></span>
+<select id="kaSpeed" aria-label="速度"><option value="0.5">0.5×</option><option value="0.6">0.6×</option><option value="0.7">0.7×</option><option value="0.75">0.75×</option><option value="0.8">0.8×</option><option value="0.85">0.85×</option><option value="0.9">0.9×</option><option value="1">1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option></select>
+<span class="ka-grp"><button id="kaA" type="button" class="alt">A</button><button id="kaB" type="button" class="alt">B</button><button id="kaAB0" type="button" class="alt" hidden aria-label="取消循環">✕</button></span>
+</div>
+</div>
+
 <div id="libPop" class="pop" hidden></div>
 <div id="vidDlg" class="dlg-wrap" hidden><div class="dlg vid-dlg" role="dialog" aria-modal="true"><h4>🎬 錄成直式短影片</h4>
 <div class="vid-body"><canvas id="vidCv" width="1080" height="1920"></canvas>
