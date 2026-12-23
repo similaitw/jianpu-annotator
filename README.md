@@ -99,7 +99,8 @@ docker compose -f docker-compose.tunnel.yml logs cloudflared-quick     # 找 htt
 ## 開發
 ```
 python3 build.py                 # src/ + vendor/ → index.html
-node tools/dev/server.mjs        # 本機測試 http://localhost:8790/?lib （樂譜庫密碼 testpw，假 Blob 存在記憶體）
+node tools/dev/server.mjs        # 本機測試 http://localhost:8790/?lib （樂譜庫密碼 testpw，資料庫存在記憶體）
+node tools/dev/api-test.mjs      # 樂譜庫 API 自動測試（要先開上一行的伺服器）
 ```
 - `src/template.html` 版面＋CSS、`src/app.js` 主程式，用 `/* @@include */` 併入 `compose.js`（MIDI／文字編寫）、`layout.js`（版面設定、側欄、對話框）、`sing.js`（唱歌輸入）、`library.js`（樂譜庫）、`midiin.js`（MIDI 鍵盤）、`transpose.js`（移調）、`noteedit.js`（點選音符修改）
 - `src/sample.musicxml` 範例（小星星，法國民謠，公有領域，僅旋律）
@@ -144,17 +145,19 @@ node tools/dev/server.mjs        # 本機測試 http://localhost:8790/?lib （�
 - 「🎹 MIDI」面板：USB MIDI 鍵盤逐音輸入或跟節拍器即時彈（Chrome／Edge），彈的音寫進「✎ 文字輸入」
 
 ## 我的樂譜庫（私人，雲端＋密碼）
-有版權的譜**不放進這個公開 repo**（`.gitignore` 已排除 `scores/`），改存在 Vercel Blob 的私人儲存區。
+有版權的譜**不放進這個公開 repo**（`.gitignore` 已排除 `scores/`），改存在 Turso 資料庫（免費方案），要密碼才能讀寫。
 - 開啟方式：網址加 `?lib`（例如 `https://jianpu-annotator.vercel.app/?lib`），輸入密碼後出現「📚 我的樂譜庫」；登入過的瀏覽器之後會直接顯示
 - 功能（檔案總管模式）：搜尋、資料夾樹（可折疊）、最近開啟、上傳（可多檔、整欄拖曳）、重新命名、移到資料夾（也可以直接拖）、下載原檔、刪除；資料夾可新增、改名、搬移、刪除
 - 「⤢ 展開」整頁整理：表格可排序、多選（Shift 連選）、批次移動／下載／刪除；Esc 關閉
 - 上傳同名檔時可選「保留兩者（加 (2)）／覆蓋／略過」
-- 版本紀錄：用「點選修改」存回樂譜庫時，舊版自動備份（每首最近 5 版，存在 `lib/history/`），可在 ⋯ →「版本紀錄」還原
+- 版本紀錄：用「點選修改」存回樂譜庫時，舊版自動備份（每首最近 5 版，存在資料表 `history`），可在 ⋯ →「版本紀錄」還原
 - 支援 `.musicxml .xml .mxl .mid .midi`，單檔 3 MB 以內
 - 後端：`api/lib.js`（Vercel Function）。需要的環境變數：
   - `LIB_PASSWORD`：樂譜庫密碼（自己在 Vercel 專案設定）
-  - `BLOB_READ_WRITE_TOKEN`：把 **Private** Blob 儲存區連到專案時自動產生
-- 曲目清單存成 `lib/index.json`，打開網站不用每次列出全部檔案，免費額度很夠用
+  - `TURSO_DATABASE_URL`：Turso 資料庫網址（`libsql://xxx.turso.io`）
+  - `TURSO_AUTH_TOKEN`：Turso 資料庫的存取權杖
+- 資料表第一次使用時自動建立：`files`（樂譜，gzip 壓縮後存成 BLOB 欄位）、`history`（舊版）、`folders`（空資料夾）
+- 列清單只讀路徑、大小、時間，不讀檔案內容，免費額度很夠用
 
 ## 點選音符修改
 在「✎ 編寫與修改」面板選「點選修改」，直接在譜上點音符修改，不用回頭改整段文字或重新匯入。

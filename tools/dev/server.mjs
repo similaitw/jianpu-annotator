@@ -1,9 +1,9 @@
-// 本機測試伺服器：靜態檔＋ /api/lib（假 Blob）。用法：
+// 本機測試伺服器：靜態檔＋ /api/lib（資料庫存在記憶體，重開就清空；設 TURSO_DATABASE_URL=file:xxx.db 可存成檔案）。用法：
 //   python3 build.py && node tools/dev/server.mjs        → http://localhost:8790/?lib  密碼 testpw
 import { register } from "node:module";
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 register("./hooks.mjs", import.meta.url);
-process.env.LIB_PASSWORD ||= "testpw"; process.env.BLOB_READ_WRITE_TOKEN ||= "fake";
+process.env.LIB_PASSWORD ||= "testpw"; process.env.TURSO_DATABASE_URL ||= ":memory:";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const PORT = Number(process.env.PORT || 8790);
 const { default: handler } = await import(path.join(ROOT, "api/lib.js"));
