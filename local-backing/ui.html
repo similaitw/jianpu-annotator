@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本機伴奏產生器</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#222; --muted:#6b6b6b; --line:#e3ded3; --accent:#b5651d; --ok:#2e7d32; --bad:#c62828; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+  header { padding:16px 20px; background:#2b2118; color:#fff; }
+  header h1 { margin:0; font-size:22px; }
+  header .sub { color:#d9c8b4; font-size:14px; }
+  main { max-width:1000px; margin:0 auto; padding:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:14px; }
+  h2 { margin:0 0 10px; font-size:18px; }
+  h2 .n { display:inline-block; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; text-align:center; line-height:26px; font-size:15px; margin-right:6px; }
+  .muted { color:var(--muted); font-size:14px; }
+  .warn { background:#fff4e5; border:1px solid #f0c58a; padding:10px 12px; border-radius:8px; margin:8px 0; }
+  .bad { color:var(--bad); }
+  .ok { color:var(--ok); }
+  #drop { border:2px dashed var(--line); border-radius:10px; padding:22px; text-align:center; cursor:pointer; }
+  #drop.over { border-color:var(--accent); background:#fbf3ea; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:6px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
+  th { color:var(--muted); font-weight:600; }
+  tr.muted-row td { opacity:.45; }
+  input[type=range] { width:110px; vertical-align:middle; }
+  select, button, input[type=number] { font:inherit; padding:5px 8px; border:1px solid #cfc7b8; border-radius:6px; background:#fff; }
+  button { cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; padding:10px 22px; font-size:17px; border-radius:8px; }
+  button.primary:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; flex-wrap:wrap; gap:14px 26px; align-items:center; }
+  .row label { white-space:nowrap; }
+  #log { font-family: ui-monospace, Consolas, monospace; font-size:13px; background:#faf8f4; border:1px solid var(--line); border-radius:6px; padding:8px; max-height:180px; overflow:auto; white-space:pre-wrap; display:none; }
+  .file { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
+  .file .name { flex:1 1 260px; word-break:break-all; }
+  a.btn { display:inline-block; padding:5px 12px; border-radius:6px; background:#efe6da; color:#5a3510; text-decoration:none; }
+  audio { width:280px; max-width:100%; height:36px; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:10px; background:#efe6da; font-size:12px; }
+  @media (max-width:700px){ .hide-sm { display:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎷 本機伴奏產生器</h1>
+  <div class="sub">MIDI → 用真實取樣音色（鋼琴、弦樂、鼓…）做成伴奏 WAV／MP3。全部在你自己的電腦上跑，不用錢、不上傳。</div>
+</header>
+<main>
+  <section id="sysbox">
+    <div id="sys" class="muted">檢查中…</div>
+  </section>
+
+  <section>
+    <h2><span class="n">1</span>選 MIDI 檔</h2>
+    <div id="drop">把 <b>.mid</b> 檔拖到這裡，或<b>點這裡選檔</b>
+      <div class="muted">簡譜標註器的譜：先按「匯出 ▾ → MIDI」存成 .mid。流行歌可以找有鼓、弦樂、鋼琴音軌的 MIDI。</div>
+    </div>
+    <input type="file" id="file" accept=".mid,.midi,audio/midi" hidden>
+    <div id="songinfo" class="muted" style="margin-top:8px"></div>
+  </section>
+
+  <section id="partsbox" hidden>
+    <h2><span class="n">2</span>聲部</h2>
+    <div class="muted">要自己用薩克斯風吹的旋律，就勾「靜音」。「組別」決定用哪個音色庫（下一步設定）。</div>
+    <table>
+      <thead><tr><th>靜音</th><th>音軌名稱</th><th>原本的樂器</th><th class="hide-sm">音域</th><th>組別</th><th>音量</th></tr></thead>
+      <tbody id="parts"></tbody>
+    </table>
+  </section>
+
+  <section id="groupsbox" hidden>
+    <h2><span class="n">3</span>每組用的音色庫</h2>
+    <div class="muted">「自動」＝照 MIDI 原本的樂器。換成只有一種樂器的音色庫（例如單獨的鋼琴 SF2）時，請選那個音色。
+      想要更好聽的音色：把 .sf2 檔放進 <a href="#" id="opensf">soundfonts 資料夾</a>，再按 <a href="#" id="reload">重新整理清單</a>。</div>
+    <table>
+      <thead><tr><th>組別</th><th>聲部數</th><th>音色庫檔案</th><th>音色</th><th>整組音量</th></tr></thead>
+      <tbody id="groups"></tbody>
+    </table>
+  </section>
+
+  <section id="optsbox" hidden>
+    <h2><span class="n">4</span>移調、速度、節拍</h2>
+    <div class="row">
+      <label>升降 Key：
+        <select id="transpose"></select>
+      </label>
+      <label>速度：
+        <input type="range" id="tempo" min="50" max="150" step="5" value="100">
+        <span id="tempoV">100%</span>
+      </label>
+      <label><input type="checkbox" id="countin"> 預備拍（前面多一小節的拍子聲）</label>
+      <label><input type="checkbox" id="metronome"> 節拍器（整首都有拍子聲）</label>
+      <label>拍子聲音量：<input type="range" id="metroGain" min="0" max="150" value="80"></label>
+      <label><input type="checkbox" id="mp3" checked> 也輸出 MP3</label>
+    </div>
+    <div class="muted" style="margin-top:6px">移調只改音高、不影響鼓；改速度不會變音高。因為是從 MIDI 重新產生，所以音質不會變差。</div>
+  </section>
+
+  <section id="gobox" hidden>
+    <button class="primary" id="go">🎵 產生伴奏</button>
+    <span id="gostate" class="muted" style="margin-left:10px"></span>
+    <div id="log" style="margin-top:10px"></div>
+    <div id="result"></div>
+  </section>
+
+  <section>
+    <h2>已產生的伴奏</h2>
+    <div class="muted">檔案存在程式資料夾的 <a href="#" id="openout">output 資料夾</a>。把 MP3 傳到手機後，就可以加到薩克斯風點歌練習網頁的歌單裡練習。</div>
+    <div id="outputs"></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const GROUP_NAMES = {piano:"鋼琴", strings:"弦樂", drums:"鼓", bass:"貝斯", other:"其他"};
+const NOTE = ["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
+let ST = null, SONG = null;
+
+function noteName(n){ return NOTE[n % 12] + (Math.floor(n / 12) - 1); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function fmtSize(b){ return b > 1048576 ? (b/1048576).toFixed(1) + " MB" : Math.round(b/1024) + " KB"; }
+
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  let j = null;
+  try { j = await r.json(); } catch(e) {}
+  if (!r.ok) throw new Error((j && j.error) || ("錯誤 " + r.status));
+  return j;
+}
+
+async function loadStatus(){
+  ST = await api("/api/status");
+  const s = [];
+  if (ST.fluidsynth) s.push(`<span class="ok">✔ FluidSynth ${esc(ST.fluidsynth_version || "")}</span>`);
+  else s.push(`<div class="warn bad">✘ 找不到 FluidSynth（產生聲音的程式）。請關掉這個視窗，先執行安裝程式（Windows：install_windows.bat；Mac：install_mac.command）。</div>`);
+  const sfs = ST.soundfonts.filter(x => !x.error);
+  if (sfs.length) s.push(`<span class="ok">✔ 音色庫 ${sfs.length} 個：</span>` + sfs.map(x => `${esc(x.file)}（${fmtSize(x.size)}）`).join("、"));
+  else s.push(`<div class="warn bad">✘ soundfonts 資料夾裡沒有音色庫（.sf2）。請先執行安裝程式，它會下載 GeneralUser GS。</div>`);
+  ST.soundfonts.filter(x => x.error).forEach(x => s.push(`<div class="warn">⚠ ${esc(x.file)} 讀不了：${esc(x.error)}</div>`));
+  if (!ST.mp3) s.push(`<div class="warn">⚠ 沒有 MP3 編碼器（lameenc），只能輸出 WAV。</div>`);
+  $("sys").innerHTML = s.join("<br>");
+  const st = ST.settings || {};
+  if (st.countin !== undefined) $("countin").checked = !!st.countin;
+  if (st.metronome !== undefined) $("metronome").checked = !!st.metronome;
+  if (st.mp3 !== undefined) $("mp3").checked = !!st.mp3;
+  if (st.metro_gain !== undefined) $("metroGain").value = Math.round(st.metro_gain * 100);
+  if (SONG) renderGroups();
+}
+
+function defaultSf(){
+  const ok = ST.soundfonts.filter(x => !x.error);
+  const gu = ok.find(x => x.file === "GeneralUser-GS.sf2");
+  return gu ? gu.file : (ok[0] ? ok[0].file : "");
+}
+
+// ---------- 1. 選檔
+const drop = $("drop");
+drop.onclick = () => $("file").click();
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); };
+$("file").onchange = (e) => { if (e.target.files[0]) upload(e.target.files[0]); e.target.value = ""; };
+
+async function upload(file){
+  $("songinfo").textContent = "讀取中…";
+  try {
+    const buf = await file.arrayBuffer();
+    SONG = await api("/api/upload", {method:"POST", headers:{"X-Filename": encodeURIComponent(file.name)}, body: buf});
+  } catch(e) {
+    $("songinfo").innerHTML = `<span class="bad">${esc(e.message)}</span>`;
+    return;
+  }
+  if (!SONG.parts.length) {
+    $("songinfo").innerHTML = `<span class="bad">這個 MIDI 檔裡沒有音符。</span>`;
+    return;
+  }
+  SONG.partOpts = {};
+  SONG.parts.forEach(p => SONG.partOpts[p.id] = {mute:false, volume:1, group:p.group});
+  const m = Math.floor(SONG.seconds / 60), s = Math.round(SONG.seconds % 60);
+  $("songinfo").innerHTML = `<b>${esc(SONG.title)}</b>　長度約 ${m} 分 ${s} 秒，${SONG.parts.length} 個聲部`;
+  ["partsbox","groupsbox","optsbox","gobox"].forEach(id => $(id).hidden = false);
+  $("result").innerHTML = ""; $("log").style.display = "none"; $("gostate").textContent = "";
+  renderParts(); renderGroups();
+}
+
+// ---------- 2. 聲部
+function renderParts(){
+  const groupOpts = (sel) => Object.entries(GROUP_NAMES).map(([k,v]) => `<option value="${k}" ${k===sel?"selected":""}>${v}</option>`).join("");
+  $("parts").innerHTML = SONG.parts.map(p => {
+    const o = SONG.partOpts[p.id];
+    return `<tr data-id="${p.id}" class="${o.mute ? "muted-row" : ""}">
+      <td><input type="checkbox" class="mute" ${o.mute ? "checked" : ""} title="靜音"></td>
+      <td>${esc(p.name)} <span class="muted">聲道 ${p.channel + 1}</span></td>
+      <td>${esc(p.instrument)}</td>
+      <td class="hide-sm">${p.is_drum ? "—" : noteName(p.low) + "–" + noteName(p.high)}</td>
+      <td><select class="grp">${groupOpts(o.group)}</select></td>
+      <td><input type="range" class="vol" min="0" max="100" value="${Math.round(o.volume * 100)}"></td>
+    </tr>`;
+  }).join("");
+  $("parts").querySelectorAll("tr").forEach(tr => {
+    const o = SONG.partOpts[tr.dataset.id];
+    tr.querySelector(".mute").onchange = (e) => { o.mute = e.target.checked; tr.className = o.mute ? "muted-row" : ""; renderGroups(); };
+    tr.querySelector(".grp").onchange = (e) => { o.group = e.target.value; renderGroups(); };
+    tr.querySelector(".vol").oninput = (e) => { o.volume = e.target.value / 100; };
+  });
+}
+
+// ---------- 3. 組別音色
+function groupCfg(g){
+  ST.settings = ST.settings || {};
+  ST.settings.groups = ST.settings.groups || {};
+  const c = ST.settings.groups[g] = ST.settings.groups[g] || {};
+  const ok = ST.soundfonts.filter(x => !x.error).map(x => x.file);
+  if (!c.sf || !ok.includes(c.sf)) { c.sf = defaultSf(); c.preset = "auto"; }
+  if (c.gain === undefined) c.gain = 1;
+  if (!c.preset) c.preset = "auto";
+  return c;
+}
+
+function renderGroups(){
+  if (!SONG || !ST) return;
+  const counts = {};
+  SONG.parts.forEach(p => { const o = SONG.partOpts[p.id]; if (!o.mute) counts[o.group] = (counts[o.group] || 0) + 1; });
+  const sfs = ST.soundfonts.filter(x => !x.error);
+  $("groups").innerHTML = Object.entries(GROUP_NAMES).map(([g, name]) => {
+    const c = groupCfg(g);
+    const sf = sfs.find(x => x.file === c.sf);
+    const presets = sf ? sf.presets : [];
+    const presetOpts = [`<option value="auto">自動（照 MIDI）</option>`].concat(presets.map(p => {
+      const v = p.bank + ":" + p.program;
+      return `<option value="${v}" ${v === c.preset ? "selected" : ""}>${p.bank === 128 ? "鼓組" : p.bank}:${p.program} ${esc(p.name)}</option>`;
+    })).join("");
+    return `<tr data-g="${g}" class="${counts[g] ? "" : "muted-row"}">
+      <td><b>${name}</b></td>
+      <td>${counts[g] || 0}</td>
+      <td><select class="sf">${sfs.map(x => `<option ${x.file === c.sf ? "selected" : ""}>${esc(x.file)}</option>`).join("")}</select></td>
+      <td><select class="pr" style="max-width:260px">${presetOpts}</select></td>
+      <td><input type="range" class="gain" min="0" max="200" value="${Math.round(c.gain * 100)}"> <span class="gv">${Math.round(c.gain * 100)}%</span></td>
+    </tr>`;
+  }).join("");
+  $("groups").querySelectorAll("tr").forEach(tr => {
+    const c = groupCfg(tr.dataset.g);
+    tr.querySelector(".sf").onchange = (e) => {
+      c.sf = e.target.value;
+      const sf = sfs.find(x => x.file === c.sf);
+      // 音色很少的音色庫（例如單一鋼琴）通常不是 GM 套組，直接選第一個音色
+      c.preset = (sf && sf.presets.length && sf.presets.length < 20) ? (sf.presets[0].bank + ":" + sf.presets[0].program) : "auto";
+      renderGroups();
+    };
+    tr.querySelector(".pr").onchange = (e) => { c.preset = e.target.value; };
+    tr.querySelector(".gain").oninput = (e) => { c.gain = e.target.value / 100; tr.querySelector(".gv").textContent = e.target.value + "%"; };
+  });
+}
+
+// ---------- 4. 選項
+(function(){
+  const t = $("transpose");
+  for (let i = -6; i <= 6; i++) {
+    const label = i === 0 ? "原調" : (i > 0 ? `升 ${i} 個半音` : `降 ${-i} 個半音`);
+    t.insertAdjacentHTML("beforeend", `<option value="${i}" ${i === 0 ? "selected" : ""}>${label}</option>`);
+  }
+  $("tempo").oninput = () => $("tempoV").textContent = $("tempo").value + "%";
+})();
+
+// ---------- 產生
+$("go").onclick = async () => {
+  const opts = {
+    transpose: +$("transpose").value,
+    tempo: +$("tempo").value,
+    countin: $("countin").checked,
+    metronome: $("metronome").checked,
+    metro_gain: $("metroGain").value / 100,
+    mp3: $("mp3").checked,
+    parts: SONG.partOpts,
+    groups: {},
+  };
+  Object.keys(GROUP_NAMES).forEach(g => opts.groups[g] = groupCfg(g));
+  $("go").disabled = true; $("result").innerHTML = "";
+  $("log").style.display = "block"; $("log").textContent = "";
+  $("gostate").textContent = "產生中…長的歌可能要 1–3 分鐘，請不要關掉黑色視窗。";
+  const t0 = Date.now();
+  try {
+    const {job} = await api("/api/render", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({upload_id: SONG.upload_id, title: SONG.title, opts})});
+    let j;
+    for (;;) {
+      await new Promise(r => setTimeout(r, 700));
+      j = await api("/api/job/" + job);
+      $("log").textContent = j.log.join("\n");
+      $("log").scrollTop = 1e9;
+      if (j.status !== "running") break;
+    }
+    if (j.status === "error") throw new Error(j.error);
+    $("gostate").innerHTML = `<span class="ok">完成！花了 ${Math.round((Date.now() - t0) / 1000)} 秒，伴奏長 ${j.seconds} 秒。</span>`;
+    $("result").innerHTML = j.files.map(fileRow).join("");
+    loadOutputs();
+  } catch(e) {
+    $("gostate").innerHTML = `<span class="bad">失敗：${esc(e.message)}</span>`;
+  } finally {
+    $("go").disabled = false;
+  }
+};
+
+function fileRow(f){
+  const name = typeof f === "string" ? f : f.file;
+  const u = "/output/" + encodeURIComponent(name);
+  return `<div class="file"><span class="name">${esc(name)} ${f.size ? `<span class="pill">${fmtSize(f.size)}</span>` : ""}</span>
+    <audio controls preload="none" src="${u}"></audio>
+    <a class="btn" href="${u}?dl=1" download="${esc(name)}">⬇ 下載</a></div>`;
+}
+
+async function loadOutputs(){
+  const {files} = await api("/api/outputs");
+  $("outputs").innerHTML = files.length ? files.map(fileRow).join("") : `<div class="muted">還沒有</div>`;
+}
+
+async function openFolder(which){
+  try { await api("/api/open-folder", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({which})}); } catch(e) {}
+}
+$("openout").onclick = (e) => { e.preventDefault(); openFolder("output"); };
+$("opensf").onclick = (e) => { e.preventDefault(); openFolder("soundfonts"); };
+$("reload").onclick = (e) => { e.preventDefault(); loadStatus(); };
+
+loadStatus().catch(e => $("sys").innerHTML = `<span class="bad">連不上本機程式：${esc(e.message)}。請確認黑色視窗還開著。</span>`);
+loadOutputs().catch(() => {});
+</script>
+</body>
+</html>

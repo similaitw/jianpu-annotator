@@ -1,0 +1,13 @@
+# 音色庫很大、而且有各自的授權，不放進 repo（安裝程式會下載）
+soundfonts/
+# 產生的伴奏、暫存檔、程式環境
+output/
+work/
+fluidsynth/
+.venv/
+settings.json
+settings.json.tmp
+__pycache__/
+_fluidsynth.zip
+_tmp.json
+*.part
