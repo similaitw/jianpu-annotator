@@ -296,7 +296,7 @@ body.ka-on .side{bottom:calc(var(--tab) + 132px + env(safe-area-inset-bottom));m
 .ka-pick.on{background:#2b6cb0;color:#fff}
 .ka-v .ka-del{padding:4px 7px;margin:0;border-left:none;border-top-left-radius:0;border-bottom-left-radius:0;color:#b42318;font-size:13px}
 .ka-v .ka-del.sure{background:#b42318;color:#fff;border-color:#b42318}
-.ka-v:has(.ka-del) .ka-pick{border-top-right-radius:0;border-bottom-right-radius:0}
+.ka-v .ka-pick.ka-own{border-top-right-radius:0;border-bottom-right-radius:0}
 .ka-msg{font-size:13px;color:#1b5e20;min-height:0;margin-top:6px}.ka-msg.bad{color:#b45309}.ka-msg:empty{display:none}
 .ka-note{margin-top:10px}
 .ka-empty{padding:12px 0}
@@ -547,7 +547,7 @@ body.ka-on .main{padding-bottom:150px}
 <input id="kaFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac" multiple>
 <div id="kaMsg" class="ka-msg"></div>
 <div id="kaList" class="ka-list"></div>
-<div class="hint ka-note">點版本就播放，下方播放列可以變速、升降 Key、A-B 循環，邊播邊看譜。內建伴奏來自點歌練習網站；「＋ 音檔」加的歌只存在這台裝置。</div>
+<div class="hint ka-note">點版本就播放，下方播放列可以變速、升降 Key、A-B 循環，邊播邊看譜。內建伴奏來自點歌練習網站；「＋ 音檔」加的歌只存在這台裝置。<br>想把自己的歌去掉人聲做伴奏：<a href="https://colab.research.google.com/github/similaitw/jianpu-annotator/blob/main/tools/colab/vocal-remover.ipynb" target="_blank" rel="noopener">用免費 Colab 去人聲</a>。</div>
 </section>
 <section id="pxPanel" class="panel sp" data-p="px" hidden><h3>🎯 挑戰練習</h3>
 <div class="hint" style="margin-bottom:8px">選一段小節，把譜遮起來讓學生聽音或看譜填寫；點遮住的小節就揭曉。</div>

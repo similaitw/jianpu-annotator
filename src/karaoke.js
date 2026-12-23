@@ -60,7 +60,7 @@
     const box = $("kaList");
     if (!list.length) { box.innerHTML = `<div class="hint ka-empty">${ka.loaded ? (q ? "找不到這首歌" : "還沒有歌") : ""}</div>`; return; }
     box.innerHTML = kaGroups(list).map(([title, vs]) => `<div class="ka-row"><span class="ka-t">${kaEsc(title)}</span><span class="ka-vs">${vs.map((s) =>
-      `<span class="ka-v"><button type="button" class="alt ka-pick${ka.cur && ka.cur.id === s.id ? " on" : ""}" data-ka="${kaEsc(s.id)}">${kaEsc(s.tag || (s.builtin ? "播放" : "我的"))}</button>${s.builtin ? "" : `<button type="button" class="alt ka-del" data-kadel="${kaEsc(s.id)}" title="從這台裝置刪除">×</button>`}</span>`).join("")}</span></div>`).join("");
+      `<span class="ka-v"><button type="button" class="alt ka-pick${s.builtin ? "" : " ka-own"}${ka.cur && ka.cur.id === s.id ? " on" : ""}" data-ka="${kaEsc(s.id)}">${kaEsc(s.tag || (s.builtin ? "播放" : "我的"))}</button>${s.builtin ? "" : `<button type="button" class="alt ka-del" data-kadel="${kaEsc(s.id)}" title="從這台裝置刪除">×</button>`}</span>`).join("")}</span></div>`).join("");
   }
   $("kaList").addEventListener("click", async (e) => {
     const p = e.target.closest("[data-ka]");
