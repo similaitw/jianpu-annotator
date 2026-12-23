@@ -785,6 +785,7 @@
   /* @@include transpose.js */
   /* @@include noteedit.js */
   /* @@include extras.js */
+  /* @@include karaoke.js */
 
   // ---------- UI ----------
   function applyInfoToFields() {

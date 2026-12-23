@@ -281,7 +281,44 @@ button,.btn{min-height:40px}
 input[type=text],input[type=number],input[type=search],input[type=password],select{min-height:40px;font-size:16px}
 label.chk{min-height:40px}
 .page{padding:8px}
+.ka-bar{left:6px;right:6px;bottom:calc(var(--tab) + 6px + env(safe-area-inset-bottom));padding:6px 8px;z-index:47}
+.ka-ctl{gap:4px;justify-content:space-between}
+.ka-ctl button{padding:0 8px;min-width:40px}
+body.ka-on .main{padding-bottom:calc(var(--tab) + 160px + env(safe-area-inset-bottom))}
+body.ka-on .side{bottom:calc(var(--tab) + 132px + env(safe-area-inset-bottom));max-height:calc(70vh - 132px)}
 }
+.ka-list{margin-top:6px}
+.ka-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 0;border-bottom:1px solid #eef0f3}
+.ka-t{flex:1 1 120px;font-size:15px;min-width:0}
+.ka-vs{display:flex;flex-wrap:wrap;gap:4px}
+.ka-v{display:inline-flex}
+.ka-pick{padding:4px 10px;margin:0;font-size:13px}
+.ka-pick.on{background:#2b6cb0;color:#fff}
+.ka-v .ka-del{padding:4px 7px;margin:0;border-left:none;border-top-left-radius:0;border-bottom-left-radius:0;color:#b42318;font-size:13px}
+.ka-v .ka-del.sure{background:#b42318;color:#fff;border-color:#b42318}
+.ka-v .ka-pick.ka-own{border-top-right-radius:0;border-bottom-right-radius:0}
+.ka-msg{font-size:13px;color:#1b5e20;min-height:0;margin-top:6px}.ka-msg.bad{color:#b45309}.ka-msg:empty{display:none}
+.ka-note{margin-top:10px}
+.ka-empty{padding:12px 0}
+.ka-bar{position:fixed;left:calc(var(--rail) + 10px);right:10px;bottom:10px;z-index:46;background:#fff;border:1px solid #d5dbe2;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:8px 12px;max-width:760px;margin:0 auto}
+.ka-bar[hidden]{display:none}
+.ka-top{display:flex;align-items:center;gap:8px}
+.ka-title{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ka-time{font-size:12px;color:#556;font-variant-numeric:tabular-nums}
+.ka-x{padding:2px 10px;margin:0}
+.ka-seekwrap{position:relative;margin:4px 0}
+.ka-seekwrap input{width:100%;position:relative;z-index:1;margin:0}
+.ka-band{position:absolute;top:50%;height:10px;margin-top:-5px;background:rgba(255,152,0,.35);border-radius:4px}
+.ka-band[hidden]{display:none}
+.ka-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ka-ctl button{margin:0;padding:6px 10px}
+#kaPlay{min-width:52px}
+.ka-grp{display:inline-flex;gap:2px}
+.ka-key{min-width:64px}
+.ka-key.on,#kaA.on,#kaB.on{background:#fff4e5;border-color:#f08c00;color:#b45309;font-weight:700}
+#kaSpeed{width:auto}
+body.ka-on .main{padding-bottom:150px}
+@media print{.ka-bar{display:none!important}}
 @page{size:A4;margin:10mm}
 @media print{html,body{height:auto!important;overflow:visible!important}.shell{display:block!important;height:auto!important}.main,body.ne-docked .main{padding:0!important;overflow:visible!important;margin:0!important}.side-grab,.rail-pop,#railMore{display:none!important}rect.nh{fill:none!important;stroke:none!important}body{background:#fff}.top,.rail,.side,#err,.lib-full,.pop,.dlg-wrap{display:none!important}.shell{display:block;height:auto}.main{overflow:visible;padding:0}.page{box-shadow:none;margin:0;padding:0;width:auto;max-width:none}}
 </style></head><body>
@@ -327,6 +364,7 @@ label.chk{min-height:40px}
 <div class="shell">
 <nav class="rail" id="rail">
 <button type="button" id="libTab" data-panel="lib" data-tip="我的樂譜庫" aria-label="我的樂譜庫" hidden>📚</button>
+<button type="button" data-panel="ka" data-tip="點歌練習（伴奏、升降 Key）" aria-label="點歌練習">🎷</button>
 <button type="button" data-panel="tag" data-tip="標註與移調" aria-label="標註與移調">🎼</button>
 <button type="button" data-panel="info" data-tip="標題與歌詞" aria-label="標題與歌詞">📝</button>
 <button type="button" data-panel="lay" data-tip="版面" aria-label="版面">📐</button>
@@ -504,6 +542,13 @@ label.chk{min-height:40px}
 </div>
 </section>
 
+<section id="kaPanel" class="panel sp" data-p="ka" hidden><h3>🎷 點歌練習</h3>
+<div class="lib-bar"><input id="kaSearch" type="search" placeholder="搜尋歌名…"><button id="kaAddBtn" type="button" class="alt" title="加入這台裝置上的音檔（例如去人聲做好的伴奏）">＋ 音檔</button><button id="kaReload" type="button" class="alt" title="重新讀歌單">↻</button></div>
+<input id="kaFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac" multiple>
+<div id="kaMsg" class="ka-msg"></div>
+<div id="kaList" class="ka-list"></div>
+<div class="hint ka-note">點版本就播放，下方播放列可以變速、升降 Key、A-B 循環，邊播邊看譜。內建伴奏來自點歌練習網站；「＋ 音檔」加的歌只存在這台裝置。<br>想把自己的歌去掉人聲做伴奏：<a href="https://colab.research.google.com/github/similaitw/jianpu-annotator/blob/main/tools/colab/vocal-remover.ipynb" target="_blank" rel="noopener">用免費 Colab 去人聲</a>。</div>
+</section>
 <section id="pxPanel" class="panel sp" data-p="px" hidden><h3>🎯 挑戰練習</h3>
 <div class="hint" style="margin-bottom:8px">選一段小節，把譜遮起來讓學生聽音或看譜填寫；點遮住的小節就揭曉。</div>
 <div class="sec-t">練習範圍</div>
@@ -584,6 +629,17 @@ label.chk{min-height:40px}
 <div id="lfDrop" class="lib-drop" hidden><div>放開就上傳到：<br><b></b></div></div>
 </div>
 <div id="neDock" class="ne-dock" hidden></div>
+<div id="kaBar" class="ka-bar" hidden>
+<div class="ka-top"><span id="kaTitle" class="ka-title"></span><span id="kaTime" class="ka-time">0:00 / 0:00</span><button id="kaClose" type="button" class="alt ka-x" aria-label="關閉播放列">×</button></div>
+<div class="ka-seekwrap"><div id="kaBand" class="ka-band" hidden></div><input id="kaSeek" type="range" min="0" max="1000" value="0" aria-label="播放位置"></div>
+<div class="ka-ctl">
+<button id="kaBack" type="button" class="alt" aria-label="倒退 5 秒">−5s</button><button id="kaPlay" type="button" aria-label="播放">▶</button><button id="kaFwd" type="button" class="alt" aria-label="快轉 5 秒">+5s</button>
+<span class="ka-grp"><button id="kaKeyDn" type="button" class="alt" aria-label="降半音">♭</button><button id="kaKey" type="button" class="alt ka-key" title="按一下回到原調">原調</button><button id="kaKeyUp" type="button" class="alt" aria-label="升半音">♯</button></span>
+<select id="kaSpeed" aria-label="速度"><option value="0.5">0.5×</option><option value="0.6">0.6×</option><option value="0.7">0.7×</option><option value="0.75">0.75×</option><option value="0.8">0.8×</option><option value="0.85">0.85×</option><option value="0.9">0.9×</option><option value="1">1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option></select>
+<span class="ka-grp"><button id="kaA" type="button" class="alt">A</button><button id="kaB" type="button" class="alt">B</button><button id="kaAB0" type="button" class="alt" hidden aria-label="取消循環">✕</button></span>
+</div>
+</div>
+
 <div id="libPop" class="pop" hidden></div>
 <div id="vidDlg" class="dlg-wrap" hidden><div class="dlg vid-dlg" role="dialog" aria-modal="true"><h4>🎬 錄成直式短影片</h4>
 <div class="vid-body"><canvas id="vidCv" width="1080" height="1920"></canvas>
@@ -4475,6 +4531,227 @@ label.chk{min-height:40px}
     vidDraw(0, null, { snap: true, panNote: m.notes.find((n) => !n.rest) || m.notes[0], row: Math.max(0, vid.rows.findIndex((r) => m.geo && r.svg === m.geo.svg)) });
   }));
   $("speed").addEventListener("input", () => { if (!$("vidDlg").hidden) vidSetLen(); });
+
+    // ===== 🎷 點歌練習（伴奏、變速、升降 Key、A-B 循環）=====
+  // 內建伴奏讀自「薩克斯風點歌練習」網站（音檔只放在那個私人網站，不放進這個公開 repo）；
+  // 自己加的音檔（例如 Colab 去人聲做好的伴奏）存在這台裝置瀏覽器的 IndexedDB，不上傳。
+  const KA_DEFAULT_SRC = "https://simi-sax-practice.vercel.app";
+  const KA_WORKLET = "// 升降 Key：在瀏覽器裡即時移調（相位聲碼器＋峰值鎖相），不改變速度。\n// 速度由 <audio> 的 playbackRate + preservesPitch 處理，兩者互不影響。\nconst N = 2048;          // FFT 大小\nconst HOP = 512;         // 每 512 個取樣處理一次（重疊 4 倍，手機比較省電）\nconst HALF = N / 2;\nconst NORM = 2 / ((N / HOP) * 0.375); // 漢寧窗兩次的重疊總和；乘 2 補回只用正頻率的一半\n\nfunction hann(n) {\n  const w = new Float32Array(n);\n  for (let i = 0; i < n; i++) w[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n);\n  return w;\n}\n\nclass FFT {\n  constructor(n) {\n    this.n = n;\n    this.rev = new Uint32Array(n);\n    const bits = Math.log2(n);\n    for (let i = 0; i < n; i++) {\n      let r = 0;\n      for (let b = 0; b < bits; b++) r |= ((i >> b) & 1) << (bits - 1 - b);\n      this.rev[i] = r;\n    }\n    this.cos = new Float32Array(n / 2);\n    this.sin = new Float32Array(n / 2);\n    for (let i = 0; i < n / 2; i++) {\n      this.cos[i] = Math.cos((2 * Math.PI * i) / n);\n      this.sin[i] = Math.sin((2 * Math.PI * i) / n);\n    }\n  }\n  // 原地轉換；inverse 時不除以 n（呼叫端自行縮放）\n  run(re, im, inverse) {\n    const n = this.n, rev = this.rev;\n    for (let i = 0; i < n; i++) {\n      const j = rev[i];\n      if (j > i) {\n        let t = re[i]; re[i] = re[j]; re[j] = t;\n        t = im[i]; im[i] = im[j]; im[j] = t;\n      }\n    }\n    const sgn = inverse ? 1 : -1;\n    for (let size = 2; size <= n; size <<= 1) {\n      const half = size >> 1, step = n / size;\n      for (let start = 0; start < n; start += size) {\n        for (let k = 0; k < half; k++) {\n          const wr = this.cos[k * step], wi = sgn * this.sin[k * step];\n          const a = start + k, b = a + half;\n          const xr = re[b] * wr - im[b] * wi;\n          const xi = re[b] * wi + im[b] * wr;\n          re[b] = re[a] - xr; im[b] = im[a] - xi;\n          re[a] += xr; im[a] += xi;\n        }\n      }\n    }\n  }\n}\n\nclass Channel {\n  constructor() {\n    this.inBuf = new Float32Array(N);\n    this.outAcc = new Float32Array(N);\n    this.lastRe = new Float32Array(HALF + 1);\n    this.lastIm = new Float32Array(HALF + 1);\n  }\n}\n\nclass PitchShifter extends AudioWorkletProcessor {\n  static get parameterDescriptors() {\n    return [{ name: 'pitch', defaultValue: 1, minValue: 0.5, maxValue: 2, automationRate: 'k-rate' }];\n  }\n  constructor() {\n    super();\n    this.win = hann(N);\n    this.fft = new FFT(N);\n    this.re = new Float32Array(N); this.im = new Float32Array(N);\n    this.sre = new Float32Array(N); this.sim = new Float32Array(N);\n    this.mag = new Float32Array(HALF + 1);\n    this.peaks = new Int32Array(HALF + 1);\n    this.ch = [new Channel(), new Channel()];\n    this.since = 0;\n    this.time = 0;\n  }\n\n  frame(c, factor) {\n    const { re, im, sre, sim, mag, peaks, win } = this;\n    for (let i = 0; i < N; i++) { re[i] = c.inBuf[i] * win[i]; im[i] = 0; }\n    this.fft.run(re, im, false);\n    const lr = c.lastRe, li = c.lastIm;\n    for (let i = 0; i <= HALF; i++) mag[i] = re[i] * re[i] + im[i] * im[i];\n    // 找頻譜峰值\n    let np = 0;\n    for (let i = 2; i < HALF - 1; i++) {\n      const m = mag[i];\n      if (m > mag[i - 1] && m > mag[i - 2] && m >= mag[i + 1] && m >= mag[i + 2]) { peaks[np++] = i; i++; }\n    }\n    sre.fill(0); sim.fill(0);\n    // 每個峰值連同它周圍的頻率一起搬到新的位置，並調整相位\n    for (let p = 0; p < np; p++) {\n      const pk = peaks[p];\n      // 用前後兩個影格的相位差估出峰值的真正頻率（可以落在兩個 bin 之間），移調才準\n      // 本影格與上一影格的相位差 = arg(X · conj(X上一格))\n      let d = Math.atan2(im[pk] * lr[pk] - re[pk] * li[pk], re[pk] * lr[pk] + im[pk] * li[pk]) - (2 * Math.PI * pk * HOP) / N;\n      d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));\n      const trueBin = pk + (d * N) / (2 * Math.PI * HOP);\n      const shift = trueBin * (factor - 1);           // 要移動幾個 bin（可以有小數）\n      const pks = Math.round(pk + shift);\n      if (pks > HALF) break;\n      const lo = p > 0 ? pk - Math.floor((pk - peaks[p - 1]) / 2) : 0;\n      const hi = p < np - 1 ? pk + Math.ceil((peaks[p + 1] - pk) / 2) : HALF + 1;\n      const omega = (2 * Math.PI * shift) / N;\n      const ph = omega * this.time;\n      const pr = Math.cos(ph), pi = Math.sin(ph);\n      for (let b = lo; b < hi; b++) {\n        const bs = b + (pks - pk);\n        if (bs < 0) continue;\n        if (bs > HALF) break;\n        const vr = re[b], vi = im[b];\n        sre[bs] += vr * pr - vi * pi;\n        sim[bs] += vr * pi + vi * pr;\n      }\n    }\n    lr.set(re.subarray(0, HALF + 1)); li.set(im.subarray(0, HALF + 1));\n    for (let i = HALF + 1; i < N; i++) { sre[i] = 0; sim[i] = 0; }\n    this.fft.run(sre, sim, true);\n    const k = NORM / N;\n    const out = c.outAcc;\n    for (let i = 0; i < N; i++) out[i] += sre[i] * win[i] * k;\n  }\n\n  process(inputs, outputs, params) {\n    const input = inputs[0], output = outputs[0];\n    const factor = params.pitch[0];\n    const n = output[0] ? output[0].length : 128;\n    const nch = Math.min(output.length, 2);\n    const bypass = Math.abs(factor - 1) < 1e-4;\n\n    for (let ch = 0; ch < nch; ch++) {\n      const c = this.ch[ch];\n      const src = input[ch] || input[0];\n      c.inBuf.copyWithin(0, n);\n      if (src) c.inBuf.set(src, N - n); else c.inBuf.fill(0, N - n);\n    }\n    this.since += n;\n    if (!bypass && this.since >= HOP) {\n      for (let ch = 0; ch < nch; ch++) this.frame(this.ch[ch], factor);\n      this.time += HOP;\n    }\n    if (this.since >= HOP) this.since = 0;\n\n    for (let ch = 0; ch < nch; ch++) {\n      const c = this.ch[ch], o = output[ch];\n      if (bypass) {\n        const src = input[ch] || input[0];\n        if (src) o.set(src); else o.fill(0);\n      } else {\n        o.set(c.outAcc.subarray(0, n));\n      }\n      c.outAcc.copyWithin(0, n);\n      c.outAcc.fill(0, N - n);\n    }\n    return true;\n  }\n}\n\nregisterProcessor('pitch-shifter', PitchShifter);\n";
+  const KA_TAG_ORDER = ["純伴奏", "伴奏", "導唱", ""];
+  const kaFmt = (t) => { if (!isFinite(t) || t < 0) t = 0; const m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ":" + String(s).padStart(2, "0"); };
+  const kaEsc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const ka = { src: (store.get("kaSrc") || KA_DEFAULT_SRC).replace(/\/+$/, ""), seed: [], user: [], query: "", cur: null, speed: parseFloat(store.get("kaSpeed")) || 1, key: 0, a: null, b: null, loaded: false, loading: false, objUrl: null };
+  const kaAudio = new Audio();
+  kaAudio.preload = "metadata";
+  kaAudio.crossOrigin = "anonymous"; // 升降 Key 要用 Web Audio 處理，跨網站音檔需要這個
+
+  // ---- 自己加的音檔：IndexedDB ----
+  let kaDbp = null;
+  function kaDb() {
+    if (kaDbp) return kaDbp;
+    kaDbp = new Promise((res, rej) => {
+      const r = indexedDB.open("jianpu-karaoke", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("songs", { keyPath: "id" });
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    return kaDbp;
+  }
+  async function kaStore(mode) { return (await kaDb()).transaction("songs", mode || "readonly").objectStore("songs"); }
+  const kaWrap = (req) => new Promise((res, rej) => { req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); });
+
+  function kaMsg(t, bad) { const m = $("kaMsg"); m.textContent = t || ""; m.classList.toggle("bad", !!bad); }
+
+  async function kaLoad() {
+    if (ka.loading) return;
+    ka.loading = true;
+    kaMsg("讀取歌單中…");
+    try { ka.user = await kaWrap((await kaStore()).getAll()); } catch (e) { ka.user = []; }
+    try {
+      const r = await fetch(ka.src + "/songs.json", { cache: "no-cache" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      ka.seed = (j.songs || []).map((s) => ({ ...s, url: ka.src + s.src, builtin: true }));
+      kaMsg("");
+    } catch (e) {
+      ka.seed = [];
+      kaMsg("讀不到點歌練習網站的歌單（" + e.message + "）。自己加的音檔還是可以用。", true);
+    }
+    ka.loaded = true; ka.loading = false;
+    kaRender();
+  }
+
+  function kaAll() { return [...ka.seed, ...[...ka.user].sort((x, y) => x.added - y.added)]; }
+  function kaGroups(list) {
+    const m = new Map();
+    list.forEach((s) => { if (!m.has(s.title)) m.set(s.title, []); m.get(s.title).push(s); });
+    m.forEach((vs) => vs.sort((x, y) => { const ix = KA_TAG_ORDER.indexOf(x.tag || ""), iy = KA_TAG_ORDER.indexOf(y.tag || ""); return (ix < 0 ? 9 : ix) - (iy < 0 ? 9 : iy); }));
+    return [...m.entries()];
+  }
+  function kaRender() {
+    const q = ka.query.trim().toLowerCase();
+    const list = kaAll().filter((s) => !q || s.title.toLowerCase().includes(q) || (s.tag || "").toLowerCase().includes(q));
+    const box = $("kaList");
+    if (!list.length) { box.innerHTML = `<div class="hint ka-empty">${ka.loaded ? (q ? "找不到這首歌" : "還沒有歌") : ""}</div>`; return; }
+    box.innerHTML = kaGroups(list).map(([title, vs]) => `<div class="ka-row"><span class="ka-t">${kaEsc(title)}</span><span class="ka-vs">${vs.map((s) =>
+      `<span class="ka-v"><button type="button" class="alt ka-pick${s.builtin ? "" : " ka-own"}${ka.cur && ka.cur.id === s.id ? " on" : ""}" data-ka="${kaEsc(s.id)}">${kaEsc(s.tag || (s.builtin ? "播放" : "我的"))}</button>${s.builtin ? "" : `<button type="button" class="alt ka-del" data-kadel="${kaEsc(s.id)}" title="從這台裝置刪除">×</button>`}</span>`).join("")}</span></div>`).join("");
+  }
+  $("kaList").addEventListener("click", async (e) => {
+    const p = e.target.closest("[data-ka]");
+    if (p) { const s = kaAll().find((x) => x.id === p.dataset.ka); if (s) kaPlaySong(s); return; }
+    const d = e.target.closest("[data-kadel]");
+    if (d) {
+      if (!d.classList.contains("sure")) { d.classList.add("sure"); d.textContent = "刪除？"; setTimeout(() => { d.classList.remove("sure"); d.textContent = "×"; }, 3000); return; }
+      try { await kaWrap((await kaStore("readwrite")).delete(d.dataset.kadel)); } catch (err) {}
+      if (ka.cur && ka.cur.id === d.dataset.kadel) kaClose();
+      ka.user = ka.user.filter((x) => x.id !== d.dataset.kadel);
+      kaRender();
+    }
+  });
+  $("kaSearch").addEventListener("input", (e) => { ka.query = e.target.value; kaRender(); });
+
+  // 加入自己的音檔
+  $("kaAddBtn").addEventListener("click", () => $("kaFile").click());
+  $("kaFile").addEventListener("change", async (e) => {
+    const files = [...e.target.files];
+    e.target.value = "";
+    let n = 0;
+    for (const f of files) {
+      if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(f.name)) continue;
+      const base = f.name.replace(/\.[^.]+$/, "");
+      const m = base.match(/^(.*?)[\s_\-（(]*(純伴奏|伴奏|導唱|no_vocals|instrumental)[)）]?$/i);
+      const title = (m ? m[1] : base).trim() || base;
+      const tag = m ? (/伴奏|no_vocals|instrumental/i.test(m[2]) ? "伴奏" : m[2]) : "我的";
+      const s = { id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title, tag, blob: f, added: Date.now() };
+      try { await kaWrap((await kaStore("readwrite")).put(s)); ka.user.push(s); n++; }
+      catch (err) { kaMsg("存不進這台裝置（" + err.message + "）", true); }
+    }
+    if (n) kaMsg(`加入 ${n} 首，存在這台裝置的瀏覽器裡。`);
+    kaRender();
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  });
+
+  // ---- 播放 ----
+  function kaKeys() { try { return JSON.parse(store.get("kaKeys") || "{}"); } catch (e) { return {}; } }
+  function kaPlaySong(s) {
+    if (playing) stopPlay(); // 樂譜的播放先停
+    ka.cur = s; ka.a = ka.b = null;
+    if (ka.objUrl) { URL.revokeObjectURL(ka.objUrl); ka.objUrl = null; }
+    let url = s.url;
+    if (s.blob) { ka.objUrl = url = URL.createObjectURL(s.blob); kaAudio.removeAttribute("crossorigin"); }
+    else kaAudio.crossOrigin = "anonymous";
+    kaAudio.src = url;
+    kaApplySpeed();
+    $("kaBar").hidden = false;
+    document.body.classList.add("ka-on");
+    $("kaTitle").textContent = s.title + (s.tag ? "（" + s.tag + "）" : "");
+    kaSetKey(kaKeys()[s.id] || 0, { save: false });
+    kaDrawAB();
+    kaAudio.play().catch((e) => kaMsg("無法播放：" + e.message, true));
+    kaRender();
+  }
+  function kaClose() {
+    kaAudio.pause();
+    kaAudio.removeAttribute("src"); kaAudio.load();
+    ka.cur = null;
+    $("kaBar").hidden = true;
+    document.body.classList.remove("ka-on");
+    kaRender();
+  }
+  function kaApplySpeed() {
+    kaAudio.playbackRate = ka.speed;
+    kaAudio.preservesPitch = true; kaAudio.webkitPreservesPitch = true; kaAudio.mozPreservesPitch = true;
+    $("kaSpeed").value = String(ka.speed);
+  }
+  $("kaSpeed").addEventListener("change", (e) => { ka.speed = parseFloat(e.target.value) || 1; store.set("kaSpeed", ka.speed); kaApplySpeed(); });
+  $("kaPlay").addEventListener("click", () => { if (!ka.cur) return; if (kaAudio.paused) { if (playing) stopPlay(); kaAudio.play().catch(() => {}); if (kaCtx && kaCtx.state !== "running") kaCtx.resume().catch(() => {}); } else kaAudio.pause(); });
+  $("kaBack").addEventListener("click", () => { kaAudio.currentTime = Math.max(0, kaAudio.currentTime - 5); });
+  $("kaFwd").addEventListener("click", () => { kaAudio.currentTime = Math.min(kaAudio.duration || 0, kaAudio.currentTime + 5); });
+  $("kaClose").addEventListener("click", kaClose);
+  $("kaSeek").addEventListener("input", (e) => { if (isFinite(kaAudio.duration)) kaAudio.currentTime = (e.target.value / 1000) * kaAudio.duration; });
+  const kaSync = () => {
+    $("kaPlay").textContent = kaAudio.paused ? "▶" : "❚❚";
+    $("kaPlay").setAttribute("aria-label", kaAudio.paused ? "播放" : "暫停");
+  };
+  kaAudio.addEventListener("play", kaSync);
+  kaAudio.addEventListener("pause", kaSync);
+  kaAudio.addEventListener("ended", kaSync);
+  kaAudio.addEventListener("error", () => {
+    if (!ka.cur) return;
+    kaMsg(ka.cur.builtin ? "伴奏音檔讀不到。若是剛換新版，點歌練習網站要允許簡譜標註器讀取（見說明）。" : "這個音檔瀏覽器播不了。", true);
+    $("kaTitle").textContent = "⚠ " + ka.cur.title + "：讀不到音檔";
+  });
+  kaAudio.addEventListener("loadedmetadata", kaDrawAB);
+  kaAudio.addEventListener("timeupdate", () => {
+    const d = kaAudio.duration, t = kaAudio.currentTime;
+    if (ka.a != null && ka.b != null && t >= ka.b) kaAudio.currentTime = ka.a;
+    if (isFinite(d) && d > 0) $("kaSeek").value = Math.round((t / d) * 1000);
+    $("kaTime").textContent = kaFmt(t) + " / " + kaFmt(d);
+  });
+
+  // ---- A-B 循環 ----
+  $("kaA").addEventListener("click", () => { ka.a = kaAudio.currentTime; if (ka.b != null && ka.b <= ka.a) ka.b = null; kaDrawAB(); });
+  $("kaB").addEventListener("click", () => { if (ka.a == null) ka.a = 0; if (kaAudio.currentTime > ka.a + 0.5) { ka.b = kaAudio.currentTime; kaAudio.currentTime = ka.a; } kaDrawAB(); });
+  $("kaAB0").addEventListener("click", () => { ka.a = ka.b = null; kaDrawAB(); });
+  function kaDrawAB() {
+    const d = kaAudio.duration, band = $("kaBand");
+    $("kaA").classList.toggle("on", ka.a != null);
+    $("kaB").classList.toggle("on", ka.b != null);
+    $("kaAB0").hidden = ka.a == null && ka.b == null;
+    if (!isFinite(d) || d <= 0 || ka.a == null) { band.hidden = true; return; }
+    const a = ka.a / d, b = (ka.b != null ? ka.b : d) / d;
+    band.hidden = false;
+    band.style.left = a * 100 + "%"; band.style.width = Math.max(0.5, (b - a) * 100) + "%";
+  }
+
+  // ---- 升降 Key（第一次用到才接 Web Audio；速度仍由 playbackRate 處理）----
+  let kaCtx = null, kaShift = null, kaGraphFail = false, kaWorkletUrl = null;
+  async function kaEnsureGraph() {
+    if (kaShift) return true;
+    if (kaGraphFail) return false;
+    try {
+      if (ka.cur && ka.cur.builtin && !kaAudio.crossOrigin) throw new Error("no-cors");
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC({ latencyHint: "playback" });
+      if (!kaWorkletUrl) kaWorkletUrl = URL.createObjectURL(new Blob([KA_WORKLET], { type: "text/javascript" }));
+      await ctx.audioWorklet.addModule(kaWorkletUrl);
+      const node = new AudioWorkletNode(ctx, "pitch-shifter", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
+      const src = ctx.createMediaElementSource(kaAudio); // 之後聲音改由 Web Audio 輸出
+      src.connect(node).connect(ctx.destination);
+      node.onprocessorerror = () => kaMsg("升降 Key 處理出錯，請按「原調」或重新整理", true);
+      kaCtx = ctx; kaShift = node;
+      if (!kaAudio.paused) ctx.resume().catch(() => {});
+      return true;
+    } catch (e) {
+      kaGraphFail = true;
+      kaMsg("這個瀏覽器不支援升降 Key", true);
+      return false;
+    }
+  }
+  async function kaSetKey(k, opt) {
+    const save = !opt || opt.save !== false;
+    k = Math.max(-6, Math.min(6, Math.round(k)));
+    ka.key = k;
+    if (save && ka.cur) { const m = kaKeys(); if (k) m[ka.cur.id] = k; else delete m[ka.cur.id]; store.set("kaKeys", JSON.stringify(m)); }
+    $("kaKey").textContent = k === 0 ? "原調" : (k > 0 ? "升 " + k : "降 " + -k);
+    $("kaKey").classList.toggle("on", k !== 0);
+    if (k !== 0 && !(await kaEnsureGraph())) return;
+    if (kaShift) {
+      kaShift.parameters.get("pitch").setValueAtTime(Math.pow(2, ka.key / 12), kaCtx.currentTime);
+      if (kaCtx.state !== "running" && !kaAudio.paused) kaCtx.resume().catch(() => {});
+    }
+  }
+  $("kaKeyUp").addEventListener("click", () => kaSetKey(ka.key + 1));
+  $("kaKeyDn").addEventListener("click", () => kaSetKey(ka.key - 1));
+  $("kaKey").addEventListener("click", () => kaSetKey(0));
+
+  // 樂譜的 ▶ 播放和伴奏不要同時響
+  $("play").addEventListener("click", () => { if (!kaAudio.paused) kaAudio.pause(); }, true);
+
+  // 打開 🎷 面板時才讀歌單
+  document.querySelectorAll('[data-panel="ka"],[data-pop="ka"]').forEach((b) => b.addEventListener("click", () => { if (!ka.loaded) kaLoad(); }));
+  $("kaReload").addEventListener("click", () => { ka.loaded = false; kaLoad(); });
+  if (store.get("jpSide") === "ka") kaLoad();
 
 
   // ---------- UI ----------

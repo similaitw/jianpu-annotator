@@ -170,3 +170,9 @@ node tools/dev/api-test.mjs      # 樂譜庫 API 自動測試（要先開上一�
 - 鍵盤：← → 換音、1–7、0／Delete 休止、↑ ↓（Shift 換八度）、+ − 升降、[ ] 音值、. 附點、T 連結線、Ctrl+Z／Ctrl+Y、Esc
 - 手機：點音就選取，修改工具列固定在畫面底部
 - 限制：只改第一聲部；和弦只改最高音；有連音的小節只能改音高
+
+## 🎷 點歌練習
+- 側邊欄 🎷：搜尋歌名、點版本播放；下方播放列可變速（不變調）、升降 Key（±6 半音，不變速）、A-B 循環，邊播邊看譜。
+- 內建伴奏讀自私人的「薩克斯風點歌練習」網站（音檔不放進這個公開 repo）；那個網站要允許 `https://jianpu-annotator.vercel.app` 讀取（`Access-Control-Allow-Origin`）。
+- 「＋ 音檔」加的歌存在該裝置瀏覽器的 IndexedDB（`jianpu-karaoke`），不上傳。設定鍵：`kaSpeed`、`kaKeys`、`kaSrc`。
+- 去人聲：`tools/colab/vocal-remover.ipynb`（Demucs，免費 Colab），[在 Colab 開啟](https://colab.research.google.com/github/similaitw/jianpu-annotator/blob/main/tools/colab/vocal-remover.ipynb)。只處理自己有權使用的音檔，不提供網路影片下載。
