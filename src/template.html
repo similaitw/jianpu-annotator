@@ -211,6 +211,18 @@ input[type=file]{display:none}
 .px-cover{cursor:pointer}
 .px-cover:hover rect{fill:#e3ecf8}
 .vid-dlg{max-width:760px;width:96vw}
+.spd-box label.sf-lab{display:flex;flex-direction:row;align-items:center;gap:8px;margin-top:10px}.spd-box .sf-lab select{flex:1;width:auto}
+.sf-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));z-index:95;background:#1b2430;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.sf-toast[hidden]{display:none}
+.bk-dlg{max-height:92vh;overflow:auto}
+.bk-dlg .bk-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:14px}
+.bk-dlg .bk-row>span:first-child{min-width:64px;color:#334}
+.bk-dlg select{max-width:100%}
+.bk-dlg input[type=range]{flex:1;min-width:120px}
+.bk-dlg .hint{margin:-2px 0 4px}
+.bk-prog{height:4px;border-radius:2px;background:linear-gradient(90deg,#1f6feb 30%,#cfe0fb 30%);background-size:200% 100%;animation:bkp 1s linear infinite;margin:6px 0}
+.bk-prog[hidden]{display:none}
+@keyframes bkp{from{background-position:100% 0}to{background-position:-100% 0}}
 .vid-body{display:flex;gap:16px;align-items:flex-start}
 #vidCv{width:220px;height:auto;aspect-ratio:9/16;border:1px solid #ccd;border-radius:8px;background:#fff;flex:none}
 .vid-side{flex:1;min-width:0}
@@ -310,16 +322,18 @@ label.chk{min-height:40px}
 <button id="play" type="button">▶ 播放</button>
 <details class="menu" id="mSpeed"><summary title="播放速度">⚙</summary><div class="menu-box r spd-box">
 <label>播放速度 <span id="speedv">100%</span><input id="speed" type="range" min="50" max="150" step="5" value="100"></label>
+<label class="sf-lab">音色 <select id="voice"></select></label>
 </div></details>
 <details class="menu" id="mExport"><summary>匯出 ▾</summary><div class="menu-box r">
 <button id="print" class="mi" type="button">🖨 列印／PDF</button>
-<div class="spd-box mob-only"><label>播放速度 <span id="speedv2">100%</span><input id="speed2" type="range" min="50" max="150" step="5" value="100"></label></div>
+<div class="spd-box mob-only"><label>播放速度 <span id="speedv2">100%</span><input id="speed2" type="range" min="50" max="150" step="5" value="100"></label><label class="sf-lab">音色 <select id="voice2"></select></label></div>
 <div class="menu-sep"></div>
 <button id="dlMidi" class="mi" type="button">⬇ MIDI</button>
 <button id="dlXmlPlain" class="mi" type="button">⬇ MusicXML</button>
 <button id="dlXml" class="mi" type="button">⬇ 標註版 MusicXML</button>
 <div class="menu-sep"></div>
 <button id="dlWav" class="mi" type="button">🔊 WAV 音檔</button>
+<button id="dlBacking" class="mi" type="button">🎧 伴奏檔</button>
 <button id="recVideo" class="mi" type="button">🎬 錄成直式短影片</button>
 </div></details>
 </div>
@@ -594,6 +608,21 @@ label.chk{min-height:40px}
 <div class="vid-bar"><div id="vidProg"></div></div>
 <div class="dlg-btns"><button id="vidGo" type="button">● 開始錄影</button><button id="vidStop" type="button" class="alt" hidden>■ 停止</button><button id="vidSave" type="button" hidden>⬇ 下載影片</button><button id="vidClose" type="button" class="alt">關閉</button></div>
 </div></div></div></div>
+<div id="bkDlg" class="dlg-wrap" hidden><div class="dlg bk-dlg" role="dialog" aria-modal="true"><h4>🎧 伴奏檔（WAV）</h4>
+<div class="hint">把整首曲子轉成音檔，可以放手機跟著吹。</div>
+<div class="bk-row"><span>旋律</span><label class="chk"><input id="bkMel" type="checkbox" checked>包含旋律</label><select id="bkVoice" aria-label="旋律音色"></select></div>
+<div class="bk-row"><span>和弦伴奏</span><label class="chk"><input id="bkChord" type="checkbox">加和弦</label><select id="bkChordVoice" aria-label="和弦音色"></select></div>
+<div class="hint" id="bkChordHint"></div>
+<div class="bk-row"><span>升降 Key</span><select id="bkKey"></select></div>
+<div class="hint" id="bkKeyHint"></div>
+<div class="bk-row"><span>速度</span><input id="bkSpeed" type="range" min="50" max="150" step="5" value="100"><b id="bkSpeedV"></b></div>
+<div class="bk-row"><span>預備拍</span><select id="bkCount"><option value="0">不要</option><option value="1">一小節節拍器</option></select><label class="chk"><input id="bkMetro" type="checkbox">全曲節拍器</label></div>
+<div class="hint" id="bkLen"></div>
+<div class="bk-prog" id="bkProg" hidden></div>
+<div class="hint" id="bkMsg" aria-live="polite"></div>
+<div class="dlg-btns"><button id="bkGo" type="button">⬇ 產生並下載</button><button id="bkClose" type="button" class="alt">關閉</button></div>
+</div></div>
+<div id="sfToast" class="sf-toast" hidden aria-live="polite"></div>
 <div id="libDlg" class="dlg-wrap" hidden><div class="dlg" role="dialog" aria-modal="true"><h4 id="dlgT"></h4><div id="dlgMsg"></div><div id="dlgBody"></div><div id="dlgBtns" class="dlg-btns"></div></div></div>
 <script>%%VEXFLOW%%</script>
 <script>%%SAMPLE%%</script>

@@ -693,7 +693,7 @@
     const q0 = fromQ || 0, q1 = toQ == null ? tl.total : Math.min(toQ, tl.total);
     playEndQ = q1;
     t0 = ctx.currentTime + 0.15 - q0 * spq;
-    const sched = (base) => scheduleSynth(ctx, ctx.destination, base, spq, tl.audio, q0, q1);
+    const sched = (base) => scheduleVoice(ctx, ctx.destination, base, spq, tl.audio, q0, q1);
     sched(t0);
     let loopBase = t0, nextBase = null;
     playing = true;
@@ -785,6 +785,7 @@
   /* @@include transpose.js */
   /* @@include noteedit.js */
   /* @@include extras.js */
+  /* @@include backing.js */
 
   // ---------- UI ----------
   function applyInfoToFields() {
@@ -858,7 +859,7 @@
     el.addEventListener("change", () => { if (instant || renderTimer) renderNow(); });
   });
   $("print").addEventListener("click", () => window.print());
-  $("play").addEventListener("click", () => (playing ? stopPlay() : startPlay()));
+  $("play").addEventListener("click", () => (playing ? stopPlay() : sfThenPlay(() => startPlay())));
   $("speed").addEventListener("input", () => { $("speedv").textContent = $("speed").value + "%"; });
   $("dlMidi").addEventListener("click", () => { if (parsed) downloadBlob(fileBase() + ".mid", buildMidi(), "audio/midi"); });
   $("dlXmlPlain").addEventListener("click", () => {

@@ -93,11 +93,13 @@
   $("pxPlay").addEventListener("click", () => {
     if (!parsed) return;
     if (playing && pxPlaying) { stopPlay(); return; }
-    const [a, b] = pxRangeOf("pxFrom", "pxTo");
-    const [q0, q1] = pxQRange(a, b);
-    startPlay(q0, q1, $("pxLoop").checked);
-    pxPlaying = true;
-    $("pxPlay").textContent = "■ 停止";
+    sfThenPlay(() => {
+      const [a, b] = pxRangeOf("pxFrom", "pxTo");
+      const [q0, q1] = pxQRange(a, b);
+      startPlay(q0, q1, $("pxLoop").checked);
+      pxPlaying = true;
+      $("pxPlay").textContent = "■ 停止";
+    });
   });
 
   // 截出第 a～b 小節成一份新的 MusicXML（保留開頭的調號、拍號、譜號、速度）
@@ -174,11 +176,13 @@
     const label = btn.textContent;
     btn.disabled = true; btn.textContent = "🔊 產生中…";
     try {
+      await sfEnsure(sfVoice, true);
       const t = timeline(), sp = playSpq(), sr = 44100;
       const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       const oc = new OAC(1, Math.ceil(sr * (t.total * sp + 1)), sr);
-      scheduleSynth(oc, oc.destination, 0.1, sp, t.audio, 0, t.total);
+      scheduleVoice(oc, oc.destination, 0.1, sp, t.audio, 0, t.total);
       const buf = await oc.startRendering();
+      if (sfVoice !== "synth") normalizeBuf(buf, 0.9);
       downloadBlob(fileBase() + ".wav", encodeWav(buf), "audio/wav");
     } catch (e) {
       $("err").textContent = "WAV 匯出失敗：" + e.message;
@@ -332,6 +336,7 @@
   }
   async function vidStart() {
     if (!vid || !vid.rows) return;
+    await sfEnsure(sfVoice, true);
     const [a, b] = pxRangeOf("vidFrom", "vidTo");
     $("vidFrom").value = a; $("vidTo").value = b;
     const [q0, q1] = pxQRange(a, b);
@@ -359,7 +364,7 @@
     rec.start(500);
     const lead = 1.0;
     const tq0 = ac.currentTime + lead - q0 * sp; // q=0 的時間點
-    const master = scheduleSynth(ac, dest, tq0, sp, t.audio, q0, q1);
+    const master = scheduleVoice(ac, dest, tq0, sp, t.audio, q0, q1);
     master.connect(ac.destination);
     tl = t;
     const endT = tq0 + q1 * sp + 1.5;
